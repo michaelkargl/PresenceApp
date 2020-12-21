@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'widgets/mqtt_input.dart';
 
 void main() {
   runApp(MyApp());
@@ -97,6 +98,7 @@ class _MyHomePageState extends State<MyHomePage> {
           // horizontal).
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
+            MqttInput(),
             Text(
               'You have pushed the button this many times:',
             ),
@@ -104,6 +106,7 @@ class _MyHomePageState extends State<MyHomePage> {
               '$_counter',
               style: Theme.of(context).textTheme.headline4,
             ),
+
           ],
         ),
       ),
