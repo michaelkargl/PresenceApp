@@ -34,8 +34,7 @@ class MqttMessagingBloc {
         )
     ) .where((request) => ![request.url, request.topic, request.payload].any(
         (e) => e == null || e.isEmpty)
-    ).debounceTime(Duration(milliseconds: 500))
-    .asBroadcastStream();
+    ).asBroadcastStream();
 
     _messageStream = sendStream.switchMap((_) => messageStream);
   }
