@@ -21,8 +21,20 @@ class _MqttInputState extends State<MqttInput>{
         _buildTopicInput(),
         _buildUrlInput(),
         _buildContentInput(),
-        _buildInputSummary()
+        _buildInputSummary(),
+        _buildSendButton()
       ],
+    );
+  }
+
+
+  Widget _buildSendButton() {
+    return ElevatedButton(
+      onPressed: () => _messagingBloc.sendSink.add(null),
+      child: Row(children: [
+        Icon(Icons.mail),
+        Text("Send")
+      ])
     );
   }
 
