@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:hello_mqtt/MqttMessageRequest.dart';
 import 'package:hello_mqtt/MqttMessagingBloc.dart';
 
 
@@ -26,18 +29,10 @@ class _MqttInputState extends State<MqttInput>{
   Widget _buildInputSummary() {
     return Column(
       children: [
-        StreamBuilder<String>(
-            stream: _messagingBloc.urlStream,
+        StreamBuilder<MqttMessageRequest>(
+            stream: _messagingBloc.summaryStream,
             builder: (context, snapshot) =>
-                Text('Url sink: ${snapshot?.data}')),
-        StreamBuilder<String>(
-            stream: _messagingBloc.topicStream,
-            builder: (context, snapshot) =>
-                Text('Topic sink2: ${snapshot?.data}')),
-        StreamBuilder<String>(
-            stream: _messagingBloc.payloadStream,
-            builder: (context, snapshot) =>
-                Text('Payload sink: ${snapshot?.data}'))
+                Text('Summary: ${jsonEncode(snapshot?.data)}'))
       ],
     );
   }
