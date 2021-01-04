@@ -1,0 +1,57 @@
+import 'package:mqtt_client/mqtt_client.dart';
+import 'IDisposable.dart';
+
+
+class IMqttMessageService extends IDisposable {
+  void connect() {}
+  void unsubscribe(String topic) {}
+  void publish(String topic, String payload, {MqttQos qualityOfService = MqttQos.atLeastOnce}) {}
+  Stream<List<MqttReceivedMessage<MqttMessage>>> subscribe(String topic, MqttQos qualityOfService) => null;
+  MqttConnectionState get connectionState => null;
+}
+
+class MqttMessageService implements IMqttMessageService {
+  MqttClient _client;
+
+  MqttMessageService(MqttClient client) {
+    _client = client;
+  }
+
+  @override
+  MqttConnectionState get connectionState => _client.connectionStatus.state;
+
+  @override
+  void connect() async {
+    try {
+      await _client.connect();
+
+    } on Exception catch (e) {
+      print('Mqtt connection failed. $e');
+      _client.disconnect();
+    }
+  }
+
+  @override
+  Stream<List<MqttReceivedMessage<MqttMessage>>> subscribe(
+      String topic, MqttQos qualityOfService) {
+    _client.subscribe(topic, qualityOfService);
+    return _client.updates;
+  }
+
+  @override
+  void unsubscribe(String topic) {
+    _client.unsubscribe(topic);
+  }
+
+  @override
+  void publish(String topic, String payload, {MqttQos qualityOfService = MqttQos.atLeastOnce}) {
+    final payloadBuilder = MqttClientPayloadBuilder();
+    payloadBuilder.addString(payload);
+    _client.publishMessage(topic, MqttQos.atLeastOnce, payloadBuilder.payload);
+  }
+
+  @override
+  void dispose() {
+    _client.disconnect();
+  }
+}
