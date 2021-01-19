@@ -19,7 +19,6 @@ class _MqttInputState extends State<MqttInput>{
     return Column(
       children: [
         _buildTopicInput(),
-        // _buildUrlInput(),
         _buildContentInput(),
         _buildInputSummary(),
         _buildSendButton()
@@ -72,14 +71,5 @@ class _MqttInputState extends State<MqttInput>{
           labelText: 'Topic'),
       onChanged: _messagingBloc.topicSink.add,
     );
-  }
-
-  Widget _buildUrlInput() {
-    return TextField(
-        decoration: InputDecoration(
-            icon: Icon(Icons.web),
-            hintText: 'mqtt(s)://[username[:password]@]host[:port]/topic',
-            labelText: 'Mqtt Url'),
-        onChanged: _messagingBloc.urlSink.add);
   }
 }

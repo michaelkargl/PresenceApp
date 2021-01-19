@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:hello_mqtt/IDisposable.dart';
 import 'package:hello_mqtt/MqttMessageRequest.dart';
 import 'package:hello_mqtt/MqttMessageService.dart';
+import 'package:mqtt_client/mqtt_client.dart';
 import 'package:rxdart/rxdart.dart';
 
 class MqttMessagingBloc implements IDisposable {
@@ -13,7 +14,7 @@ class MqttMessagingBloc implements IDisposable {
   Stream<MqttMessageRequest> mqttMessageStream;
   MqttMessageService _mqttMessageService;
 
-  Stream<String> get urlStream => _urlController.stream.asBroadcastStream() ;
+  Stream<String> get urlStream => _urlController.stream.asBroadcastStream();
   Stream<String> get topicStream => _topicController.stream.asBroadcastStream();
   Stream<String> get payloadStream => _payloadController.stream.asBroadcastStream();
   Stream<Null> get sendStream => _sendSubject.stream;
@@ -36,25 +37,36 @@ class MqttMessagingBloc implements IDisposable {
         })
         .asBroadcastStream();
 
-    mqttMessageStream.sample(sendStream).listen((message) {
-      print('Send message: ${message.payload}');
-    });
+    _mqttMessageService = new MqttMessageService(
+        new MqttClient.withPort(
+            'broker.hivemq.com',
+            '00f1058b-f84b-4904-8256-7c0fd8ced9be',
+            1883
+        )
+    );
+
+    // Emits the most recently emitted message (if any) emitted by the source
+    // Stream since the previous emission from the sendStream.
+    mqttMessageStream
+        .sample(sendStream)
+        .distinct()
+        .listen(_publishMessage);
   }
 
   void _publishMessage(MqttMessageRequest message) {
-    //if (_mqttMessageService.connectionState != MqttConnectionState.connected) {
-      // print("Connecting to mqtt broker...");
-       // _mqttMessageService.connect();
-    //}
+    if (_mqttMessageService.connectionState != MqttConnectionState.connected) {
+       print("Connecting to mqtt broker...");
+       _mqttMessageService.connect();
+    }
 
-    // if (_mqttMessageService.connectionState == MqttConnectionState.connected) {
+    if (_mqttMessageService.connectionState == MqttConnectionState.connected) {
       print("Publishing message ${message.topic}: ${message.payload}");
-      // _mqttMessageService.publish(message.topic, message.payload);
-    //}
+      _mqttMessageService.publish(message.topic, message.payload);
+    }
   }
 
   @override
   void dispose() {
-    //_mqttMessageService.dispose();
+    _mqttMessageService.dispose();
   }
 }
