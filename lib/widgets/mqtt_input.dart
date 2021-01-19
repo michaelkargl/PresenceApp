@@ -14,13 +14,12 @@ class MqttInput extends StatefulWidget {
 class _MqttInputState extends State<MqttInput>{
   MqttMessagingBloc _messagingBloc = new MqttMessagingBloc();
 
-
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         _buildTopicInput(),
-        _buildUrlInput(),
+        // _buildUrlInput(),
         _buildContentInput(),
         _buildInputSummary(),
         _buildSendButton()
@@ -43,9 +42,12 @@ class _MqttInputState extends State<MqttInput>{
     return Column(
       children: [
         StreamBuilder<MqttMessageRequest>(
-            stream: _messagingBloc.summaryStream,
-            builder: (context, snapshot) =>
-                Text('Summary: ${jsonEncode(snapshot?.data)}'))
+            stream: _messagingBloc.mqttMessageStream,
+            builder: (context, snapshot) {
+              var json = jsonEncode(snapshot?.data);
+              return Text('Summary: $json');
+              return Text('');
+            })
       ],
     );
   }
