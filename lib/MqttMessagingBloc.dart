@@ -28,11 +28,11 @@ class MqttMessagingBloc implements IDisposable {
     mqttMessageStream = CombineLatestStream.combine2(
         payloadStream,
         topicStream,
-        (payload, topic) {
+            (payload, topic) {
           print("payloadStream: $payload");
           return new MqttMessageRequest(
-            payload: payload,
-            topic: topic
+              payload: payload,
+              topic: topic
           );
         })
         .asBroadcastStream();
@@ -51,6 +51,18 @@ class MqttMessagingBloc implements IDisposable {
         .sample(sendStream)
         .distinct()
         .listen(_publishMessage);
+
+    _mqttMessageService
+        .subscribe('silvios_input_topic', MqttQos.atLeastOnce)
+        .then((subscriptionUpdates) {
+      subscriptionUpdates.listen((List<MqttReceivedMessage<MqttMessage>> messages) {
+        final MqttPublishMessage message = messages[0].payload;
+        final rawPayload = message.payload.message;
+        final stringPayload = MqttPublishPayload.bytesToStringAsString(rawPayload);
+
+        print(stringPayload);
+      });
+    });
   }
 
   void _publishMessage(MqttMessageRequest message) {

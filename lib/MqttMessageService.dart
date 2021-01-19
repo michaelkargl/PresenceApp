@@ -3,10 +3,10 @@ import 'IDisposable.dart';
 
 
 class IMqttMessageService extends IDisposable {
-  void connect() {}
+  Future<void> connect() {}
   void unsubscribe(String topic) {}
   void publish(String topic, String payload, {MqttQos qualityOfService = MqttQos.atLeastOnce}) {}
-  Stream<List<MqttReceivedMessage<MqttMessage>>> subscribe(String topic, MqttQos qualityOfService) => null;
+  Future<Stream<List<MqttReceivedMessage<MqttMessage>>>> subscribe(String topic, MqttQos qualityOfService) => null;
   MqttConnectionState get connectionState => null;
 }
 
@@ -21,7 +21,7 @@ class MqttMessageService implements IMqttMessageService {
   MqttConnectionState get connectionState => _client.connectionStatus.state;
 
   @override
-  void connect() async {
+  Future<void> connect() async {
     try {
       await _client.connect();
 
@@ -32,8 +32,10 @@ class MqttMessageService implements IMqttMessageService {
   }
 
   @override
-  Stream<List<MqttReceivedMessage<MqttMessage>>> subscribe(
-      String topic, MqttQos qualityOfService) {
+  Future<Stream<List<MqttReceivedMessage<MqttMessage>>>> subscribe(
+      String topic, MqttQos qualityOfService
+  ) async {
+    await connect();
     _client.subscribe(topic, qualityOfService);
     return _client.updates;
   }
