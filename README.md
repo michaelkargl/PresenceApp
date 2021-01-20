@@ -2,6 +2,10 @@
 
 A playground for flutter messaging over mqtt
 
+## Current State
+
+![GIF showing the app pushing color information to MQTT broker](./images/silvios_colors.gif)
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.
