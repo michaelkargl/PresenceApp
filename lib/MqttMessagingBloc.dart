@@ -40,18 +40,28 @@ class MqttMessagingBloc implements IDisposable {
           );
         }).asBroadcastStream();
 
+    // TODO: Move into config
+    // var mqtt_server='192.168.137.121';
+    var mqtt_server='broker.hivemq.com';
+    var subscription_topic='mqtt_mobile';
+    var username='';
+    var password='';
 
 
     _mqttMessageService = new MqttMessageService(
         new MqttClient.withPort(
-            'broker.hivemq.com',
+            mqtt_server,
             '00f1058b-f84b-4904-8256-7c0fd8ced9be',
             1883
         )
     );
 
     colorStream.listen((event) {
-      _publishMessage(new MqttMessageRequest(topic: 'silvios_color', payload: event.toString()));
+      var request = new MqttMessageRequest(
+          topic: subscription_topic,
+          payload: event.toString()
+      );
+      _publishMessage(request, username, password);
     });
 
     // Emits the most recently emitted message (if any) emitted by the source
@@ -59,7 +69,9 @@ class MqttMessagingBloc implements IDisposable {
     mqttMessageStream
         .sample(sendStream)
         .distinct()
-        .listen(_publishMessage);
+        .listen((message) {
+          _publishMessage(message, username, password);
+      });
 
     _mqttMessageService
         .subscribe('silvios_input_topic', MqttQos.atLeastOnce)
@@ -74,10 +86,11 @@ class MqttMessagingBloc implements IDisposable {
     });
   }
 
-  void _publishMessage(MqttMessageRequest message) {
+  // TODO: Refactor username and password into inputs
+  Future _publishMessage(MqttMessageRequest message, String username, String password) async {
     if (_mqttMessageService.connectionState != MqttConnectionState.connected) {
        print("Connecting to mqtt broker...");
-       _mqttMessageService.connect();
+       await _mqttMessageService.connect(username, password);
     }
 
     if (_mqttMessageService.connectionState == MqttConnectionState.connected) {
