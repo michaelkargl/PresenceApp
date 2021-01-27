@@ -4,7 +4,7 @@ A playground for flutter messaging over mqtt
 
 ## Current State
 
-![GIF showing the app pushing color information to MQTT broker](./images/silvios_colors.gif)
+![GIF showing the app pushing color information to MQTT broker](./images/mqtt-app-demo.gif)
 
 ## Getting Started
 
