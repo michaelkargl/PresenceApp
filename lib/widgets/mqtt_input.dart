@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:hello_mqtt/MqttMessageRequest.dart';
 import 'package:hello_mqtt/MqttMessagingBloc.dart';
+import 'package:hello_mqtt/widgets/app_settings.dart';
 
 
 class MqttInput extends StatefulWidget {
@@ -22,6 +23,7 @@ class _MqttInputState extends State<MqttInput>{
         _buildContentInput(),
         _buildInputSummary(),
         _buildSendButton(),
+        _buildSettingsButton(),
         _buildColorPicker()
       ],
     );
@@ -65,6 +67,25 @@ class _MqttInputState extends State<MqttInput>{
     );
   }
 
+
+  Widget _buildSettingsButton() {
+    return ElevatedButton(
+        onPressed: _navigateToSettingsScreen,
+        child: Row(
+          children: [
+          Icon(Icons.wheelchair_pickup),
+          Text("Settings")
+        ])
+    );
+  }
+
+  void _navigateToSettingsScreen() async {
+    await Navigator.push(
+        context,
+      MaterialPageRoute(builder: (context) => AppSettings())
+    );
+  }
+
   Widget _buildSendButton() {
     return ElevatedButton(
       onPressed: () => _messagingBloc.sendSink.add(null),
@@ -83,7 +104,6 @@ class _MqttInputState extends State<MqttInput>{
             builder: (context, snapshot) {
               var json = jsonEncode(snapshot?.data);
               return Text('Summary: $json');
-              return Text('');
             })
       ],
     );
