@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:hello_mqtt/MqttMessageRequest.dart';
 import 'package:hello_mqtt/MqttMessagingBloc.dart';
+import 'package:hello_mqtt/repository/MqttRepository.dart';
 import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
 import 'package:hello_mqtt/widgets/app_settings.dart';
 
@@ -15,10 +16,12 @@ class MqttInput extends StatefulWidget {
 class _MqttInputState extends State<MqttInput> {
   AppSettingsBloc _appSettingsBloc;
   MqttMessagingBloc _messagingBloc;
+  MqttRepository _mqttRepository;
 
   _MqttInputState() {
     _appSettingsBloc = new AppSettingsBloc();
-    _messagingBloc = new MqttMessagingBloc(_appSettingsBloc);
+    _mqttRepository = new MqttRepository();
+    _messagingBloc = new MqttMessagingBloc(_appSettingsBloc, _mqttRepository);
   }
 
   @override
