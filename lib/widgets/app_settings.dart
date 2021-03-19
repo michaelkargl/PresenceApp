@@ -17,10 +17,21 @@ class AppSettings extends StatelessWidget {
       body: Center(
         child: Column(
           children: [
-            _buildTopicInput()
+            _buildTopicInput(),
+            _buildUrlInput()
           ],
         )
       )
+    );
+  }
+
+  Widget _buildUrlInput() {
+    return TextField(
+      decoration: InputDecoration(
+          icon: Icon(Icons.auto_awesome),
+          hintText: 'https://',
+          labelText: 'Broker Url'),
+      onChanged: _appSettingsBloc.urlSink.add,
     );
   }
 
