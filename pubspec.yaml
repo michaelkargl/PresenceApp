@@ -27,14 +27,17 @@ dependencies:
   mqtt_client: ^5.4.0
   flex_color_picker: any
   http: any
-
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.0
-
+  moor:                       # Moor core package defining most apis
+  sqlite3_flutter_libs:       # Ships the latest sqlite3 version with your Android or iOS app
+  path_provider:              # -+ Used to find a suitable location to store the
+  path:                       # -+ database. Maintained by the Flutter and Dart team
+  cupertino_icons: ^1.0.0     # The following adds the Cupertino Icons font to your application.
+                              # Use with the CupertinoIcons class for iOS style icons.
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  moor_generator:              # Generates query code based on your tables
+  build_runner:                # Common tool for code-generation, maintained by the Dart team
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
