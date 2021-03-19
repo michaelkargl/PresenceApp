@@ -1,14 +1,14 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-
-class AppSettings extends StatefulWidget {
-
-  @override
-  State<StatefulWidget> createState() => new _AppSettingsState();
-}
+import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
 
 
-class _AppSettingsState extends State<AppSettings> {
+class AppSettings extends StatelessWidget {
+  AppSettingsBloc _appSettingsBloc;
+
+  AppSettings(AppSettingsBloc appSettingsBloc) {
+    _appSettingsBloc = appSettingsBloc;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,15 +17,20 @@ class _AppSettingsState extends State<AppSettings> {
       body: Center(
         child: Column(
           children: [
-            _buildTextWidget()
+            _buildTopicInput()
           ],
         )
       )
     );
   }
 
-  Widget _buildTextWidget() {
-    return Text('Hello Settings Screen');
+  Widget _buildTopicInput() {
+    return TextField(
+      decoration: InputDecoration(
+          icon: Icon(Icons.auto_awesome),
+          hintText: 'Mqtt Topic',
+          labelText: 'Topic'),
+      onChanged: _appSettingsBloc.topicSink.add,
+    );
   }
-
 }
