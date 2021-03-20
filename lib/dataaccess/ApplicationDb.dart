@@ -11,16 +11,13 @@ import 'package:hello_mqtt/dataaccess/MqttSettingsEntity.dart';
 // > flutter packages pub run build_runner build
 part 'ApplicationDb.g.dart';
 
-// TODO: Move to config file
-String get databaseFilename => 'db.sqlite';
-
 
 @UseMoor(tables: [
   MqttSettingsEntity
 ])
 class ApplicationDb extends _$ApplicationDb {
 
-  ApplicationDb() : super(_openConnection(databaseFilename));
+  ApplicationDb(String databaseFilename) : super(_openConnection(databaseFilename));
 
   // Increment this version whenever changes to any table definition are done
   @override
