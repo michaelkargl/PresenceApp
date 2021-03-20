@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:hello_mqtt/MqttMessageRequest.dart';
 import 'package:hello_mqtt/MqttMessagingBloc.dart';
+import 'package:hello_mqtt/dataaccess/ApplicationDb.dart';
 import 'package:hello_mqtt/repository/MqttRepository.dart';
 import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
 import 'package:hello_mqtt/widgets/app_settings.dart';
@@ -17,10 +18,14 @@ class _MqttInputState extends State<MqttInput> {
   AppSettingsBloc _appSettingsBloc;
   MqttMessagingBloc _messagingBloc;
   MqttRepository _mqttRepository;
+  ApplicationDb _appDatabase;
 
   _MqttInputState() {
+    // TODO: Move to config file
+    // TODO: Research IoC Container
+    _appDatabase = new ApplicationDb('db.sqlite');
     _appSettingsBloc = new AppSettingsBloc();
-    _mqttRepository = new MqttRepository();
+    _mqttRepository = new MqttRepository(_appDatabase);
     _messagingBloc = new MqttMessagingBloc(_appSettingsBloc, _mqttRepository);
   }
 
