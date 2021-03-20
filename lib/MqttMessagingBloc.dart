@@ -9,9 +9,9 @@ import 'package:mqtt_client/mqtt_client.dart';
 import 'package:rxdart/rxdart.dart';
 
 class MqttMessagingBloc implements IDisposable {
-  StreamController<String> _urlController = StreamController.broadcast(); // ignore: close_sinks
-  StreamController<String> _payloadController = StreamController.broadcast(); // ignore: close_sinks
-  StreamController<Null> _sendSubject = StreamController.broadcast(); // ignore: close_sinks
+  StreamController<String> _urlController = StreamController.broadcast();
+  StreamController<String> _payloadController = StreamController.broadcast();
+  StreamController<Null> _sendSubject = StreamController.broadcast();
   StreamController<Color> _colorController = StreamController.broadcast();
 
   Stream<MqttMessageRequest> mqttMessageStream;
@@ -97,5 +97,9 @@ class MqttMessagingBloc implements IDisposable {
   @override
   void dispose() {
     _mqttMessageService.dispose();
+    _colorController.close();
+    _payloadController.close();
+    _sendSubject.close();
+    _urlController.close();
   }
 }
