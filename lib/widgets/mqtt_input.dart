@@ -4,29 +4,27 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:hello_mqtt/MqttMessageRequest.dart';
 import 'package:hello_mqtt/MqttMessagingBloc.dart';
-import 'package:hello_mqtt/dataaccess/ApplicationDb.dart';
-import 'package:hello_mqtt/repository/MqttRepository.dart';
+import 'package:hello_mqtt/dataaccess/UnitOfWork.dart';
 import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
 import 'package:hello_mqtt/widgets/app_settings.dart';
 
 class MqttInput extends StatefulWidget {
+  final IUnitOfWork _unitOfWork;
+
+  MqttInput(this._unitOfWork);
+
   @override
-  State<StatefulWidget> createState() => new _MqttInputState();
+  State<StatefulWidget> createState() => new _MqttInputState(_unitOfWork);
 }
 
 class _MqttInputState extends State<MqttInput> {
+  final IUnitOfWork _unitOfWork;
   AppSettingsBloc _appSettingsBloc;
   MqttMessagingBloc _messagingBloc;
-  MqttRepository _mqttRepository;
-  ApplicationDb _appDatabase;
 
-  _MqttInputState() {
-    // TODO: Move to config file
-    // TODO: Research IoC Container
-    _appDatabase = new ApplicationDb('db.sqlite');
+  _MqttInputState(this._unitOfWork) {
     _appSettingsBloc = new AppSettingsBloc();
-    _mqttRepository = new MqttRepository(_appDatabase);
-    _messagingBloc = new MqttMessagingBloc(_appSettingsBloc, _mqttRepository);
+    _messagingBloc = new MqttMessagingBloc(_appSettingsBloc, _unitOfWork);
   }
 
   @override
@@ -94,7 +92,7 @@ class _MqttInputState extends State<MqttInput> {
   void _navigateToSettingsScreen() async {
     await Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => AppSettings(_appSettingsBloc))
+        MaterialPageRoute(builder: (context) => AppSettings(_appSettingsBloc, _unitOfWork))
     );
   }
 

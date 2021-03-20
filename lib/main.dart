@@ -1,11 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:hello_mqtt/dataaccess/UnitOfWork.dart';
+import 'dataaccess/ApplicationDb.dart';
 import 'widgets/mqtt_input.dart';
 
 void main() {
-  runApp(MyApp());
+  // TODO: Move to config file
+  // TODO: Research IoC Container
+  final _appDatabase = new ApplicationDb('db.sqlite');
+  final _unitOfWork = new UnitOfWork(_appDatabase);
+
+  runApp(MyApp(_unitOfWork));
 }
 
 class MyApp extends StatelessWidget {
+  final IUnitOfWork _unitOfWork;
+
+  MyApp(this._unitOfWork);
+
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
@@ -27,21 +38,26 @@ class MyApp extends StatelessWidget {
         // closer together (more dense) than on mobile platforms.
         visualDensity: VisualDensity.adaptivePlatformDensity,
       ),
-      home: MyHomePage(title: 'Flutter Demo Home Page'),
+      home: MyHomePage(_unitOfWork, title: 'Flutter Demo Home Page'),
     );
   }
 }
 
 class MyHomePage extends StatefulWidget {
+  final IUnitOfWork _unitOfWork;
   String title;
 
-  MyHomePage({this.title});
+  MyHomePage(this._unitOfWork, {this.title});
 
   @override
-  _MyHomePageState createState() => _MyHomePageState();
+  _MyHomePageState createState() => _MyHomePageState(this._unitOfWork);
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+  final IUnitOfWork _unitOfWork;
+
+  _MyHomePageState(this._unitOfWork);
+
   @override
   Widget build(BuildContext context) {
     // This method is rerun every time setState is called, for instance as done
@@ -76,7 +92,7 @@ class _MyHomePageState extends State<MyHomePage> {
             // horizontal).
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              MqttInput()
+              MqttInput(_unitOfWork)
             ],
           ),
         ) // This trailing comma makes auto-formatting nicer for build methods.

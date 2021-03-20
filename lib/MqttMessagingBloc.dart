@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:hello_mqtt/IDisposable.dart';
 import 'package:hello_mqtt/MqttMessageRequest.dart';
 import 'package:hello_mqtt/MqttMessageService.dart';
-import 'package:hello_mqtt/repository/MqttRepository.dart';
+import 'package:hello_mqtt/dataaccess/UnitOfWork.dart';
 import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:rxdart/rxdart.dart';
@@ -30,8 +30,10 @@ class MqttMessagingBloc implements IDisposable {
 
   MqttMessagingBloc(
       AppSettingsBloc appSettings,
-      MqttRepository mqttRepository
+      IUnitOfWork unitOfWork
   ) {
+    final mqttSettings = unitOfWork.mqttRepository;
+
     mqttMessageStream = CombineLatestStream.combine2(
         payloadStream,
         appSettings.topicStream,
@@ -45,7 +47,7 @@ class MqttMessagingBloc implements IDisposable {
 
     _mqttMessageService = new MqttMessageService(
         new MqttClient.withPort(
-            mqttRepository.url,
+            unitOfWork.mqttRepository.url,
             '00f1058b-f84b-4904-8256-7c0fd8ced9be',
             1883
         )
@@ -53,10 +55,14 @@ class MqttMessagingBloc implements IDisposable {
 
     colorStream.listen((event) {
       var request = new MqttMessageRequest(
-          topic: mqttRepository.topic,
+          topic: unitOfWork.mqttRepository.topic,
           payload: event.toString()
       );
-      _publishMessage(request, mqttRepository.username, mqttRepository.password);
+
+      _publishMessage(
+          request,
+          mqttSettings.username,
+          mqttSettings.password);
     });
 
     // Emits the most recently emitted message (if any) emitted by the source
@@ -65,11 +71,14 @@ class MqttMessagingBloc implements IDisposable {
         .sample(sendStream)
         .distinct()
         .listen((message) {
-          _publishMessage(message, mqttRepository.username, mqttRepository.password);
+          _publishMessage(
+              message,
+              mqttSettings.username,
+              mqttSettings.password);
       });
 
     _mqttMessageService
-        .subscribe(mqttRepository.topic, MqttQos.atLeastOnce)
+        .subscribe(mqttSettings.topic, MqttQos.atLeastOnce)
         .then((subscriptionUpdates) {
       subscriptionUpdates.listen((List<MqttReceivedMessage<MqttMessage>> messages) {
         final MqttPublishMessage message = messages[0].payload;
