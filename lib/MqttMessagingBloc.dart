@@ -5,6 +5,7 @@ import 'package:hello_mqtt/MqttMessageRequest.dart';
 import 'package:hello_mqtt/MqttMessageService.dart';
 import 'package:hello_mqtt/dataaccess/UnitOfWork.dart';
 import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
+import 'package:mqtt_client/mqtt_browser_client.dart';
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -45,12 +46,24 @@ class MqttMessagingBloc implements IDisposable {
           );
         }).asBroadcastStream();
 
+    /**
+    final mqttClient = new MqttClient.withPort(
+        unitOfWork.mqttRepository.url,
+        '00f1058b-f84b-4904-8256-7c0fd8ced9be',
+        1883
+    );
+    */
+
+    final mqttWebClient = new MqttBrowserClient.withPort(
+        unitOfWork.mqttRepository.url,
+        '00f1058b-f84b-4904-8256-7c0fd8ced9be',
+        8080,
+        maxConnectionAttempts: 1
+    );
+
     _mqttMessageService = new MqttMessageService(
-        new MqttClient.withPort(
-            unitOfWork.mqttRepository.url,
-            '00f1058b-f84b-4904-8256-7c0fd8ced9be',
-            1883
-        )
+      //mqttClient
+      mqttWebClient
     );
 
     colorStream.listen((event) {
@@ -92,10 +105,10 @@ class MqttMessagingBloc implements IDisposable {
 
   // TODO: Refactor username and password into inputs
   Future _publishMessage(MqttMessageRequest message, String username, String password) async {
-    if (_mqttMessageService.connectionState != MqttConnectionState.connected) {
+    //if (_mqttMessageService.connectionState != MqttConnectionState.connected) {
        print("Connecting to mqtt broker...");
        await _mqttMessageService.connect(username, password);
-    }
+    //}
 
     if (_mqttMessageService.connectionState == MqttConnectionState.connected) {
       print("Publishing message ${message.topic}: ${message.payload}");

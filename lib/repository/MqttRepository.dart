@@ -2,10 +2,11 @@ import 'package:hello_mqtt/dataaccess/ApplicationDb.dart';
 import 'package:moor/moor.dart';
 
 abstract class IMqttRepository {
-  String get topic => 'mqtt_mobile';
-  String get url => 'broker.hivemq.com';
-  String get username => '';
-  String get password => '';
+  String get topic;
+  String get url;
+  String get username;
+  String get password;
+  int get port;
 
   Stream<MqttSettings> getByKey(String key);
   Future<int> update({String key, String value});
@@ -18,8 +19,15 @@ class MqttRepository implements IMqttRepository {
 
   MqttRepository(this._database);
 
+  // One can use a public broker for testing
+  // Use https://test.mosquitto.org/ as broker
+  //     Broker: ws://test.mosquitto.org
+  //     Port: 8080
+  // and use the emqx dashboard to monitor the traffic
+  // https://www.emqx.io/mqtt/public-mqtt5-broker
   String get topic => 'mqtt_mobile';
-  String get url => 'broker.hivemq.com';
+  String get url => 'ws://test.mosquitto.org';
+  int get port =>  8080;
   String get username => '';
   String get password => '';
 

@@ -3,10 +3,10 @@ import 'package:hello_mqtt/dataaccess/UnitOfWork.dart';
 import 'dataaccess/ApplicationDb.dart';
 import 'widgets/mqtt_input.dart';
 
-void main() {
+void main() async {
   // TODO: Move to config file
   // TODO: Research IoC Container
-  final _appDatabase = new ApplicationDb('db.sqlite');
+  final _appDatabase = await openConnectionWeb('db.sqlite');
   final _unitOfWork = new UnitOfWork(_appDatabase);
 
   runApp(MyApp(_unitOfWork));
@@ -92,7 +92,9 @@ class _MyHomePageState extends State<MyHomePage> {
             // horizontal).
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              MqttInput(_unitOfWork)
+              Container(child:
+                MqttInput(_unitOfWork)
+              )
             ],
           ),
         ) // This trailing comma makes auto-formatting nicer for build methods.

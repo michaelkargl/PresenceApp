@@ -1,3 +1,7 @@
+import 'dart:io';
+
+//import 'package:mqtt_client/mqtt_client.dart';
+import 'package:mqtt_client/mqtt_browser_client.dart';
 import 'package:mqtt_client/mqtt_client.dart';
 import 'IDisposable.dart';
 
@@ -13,9 +17,7 @@ class IMqttMessageService extends IDisposable {
 class MqttMessageService implements IMqttMessageService {
   MqttClient _client;
 
-  MqttMessageService(MqttClient client) {
-    _client = client;
-  }
+  MqttMessageService(this._client);
 
   @override
   MqttConnectionState get connectionState => _client.connectionStatus.state;
@@ -35,7 +37,7 @@ class MqttMessageService implements IMqttMessageService {
   Future<Stream<List<MqttReceivedMessage<MqttMessage>>>> subscribe(
       String topic, MqttQos qualityOfService
   ) async {
-    await connect('', '');
+    await connect(null, null);
     _client.subscribe(topic, qualityOfService);
     return _client.updates;
   }

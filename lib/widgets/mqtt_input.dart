@@ -17,13 +17,13 @@ class MqttInput extends StatefulWidget {
   State<StatefulWidget> createState() => new _MqttInputState(_unitOfWork);
 }
 
-class _MqttInputState extends State<MqttInput> {
+class _MqttInputState extends State<MqttInput>  {
   final IUnitOfWork _unitOfWork;
   AppSettingsBloc _appSettingsBloc;
   MqttMessagingBloc _messagingBloc;
 
   _MqttInputState(this._unitOfWork) {
-    _appSettingsBloc = new AppSettingsBloc();
+    _appSettingsBloc = new AppSettingsBloc(_unitOfWork);
     _messagingBloc = new MqttMessagingBloc(_appSettingsBloc, _unitOfWork);
   }
 
@@ -92,7 +92,7 @@ class _MqttInputState extends State<MqttInput> {
   void _navigateToSettingsScreen() async {
     await Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => AppSettings(_appSettingsBloc, _unitOfWork))
+        MaterialPageRoute(builder: (context) => AppSettings(_appSettingsBloc))
     );
   }
 
