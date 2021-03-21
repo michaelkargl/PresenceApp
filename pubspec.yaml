@@ -24,7 +24,7 @@ dependencies:
   flutter:
     sdk: flutter
   rxdart: ^0.25.0
-  mqtt_client: ^9.0.0         # Flutter MQTT
+  mqtt_client:         # Flutter MQTT
   flex_color_picker: any
   http: any
   moor:                       # Moor core package defining most apis
