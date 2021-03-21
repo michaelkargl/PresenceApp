@@ -24,7 +24,7 @@ dependencies:
   flutter:
     sdk: flutter
   rxdart: ^0.25.0
-  mqtt_client: ^5.4.0
+  mqtt_client: ^9.0.0         # Flutter MQTT
   flex_color_picker: any
   http: any
   moor:                       # Moor core package defining most apis
@@ -38,6 +38,7 @@ dev_dependencies:
     sdk: flutter
   moor_generator:              # Generates query code based on your tables
   build_runner:                # Common tool for code-generation, maintained by the Dart team
+  build_web_compilers:
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
