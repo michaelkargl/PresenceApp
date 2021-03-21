@@ -1,6 +1,19 @@
 import 'package:hello_mqtt/dataaccess/ApplicationDb.dart';
+import 'package:moor/moor.dart';
 
-class MqttRepository {
+abstract class IMqttRepository {
+  String get topic => 'mqtt_mobile';
+  String get url => 'broker.hivemq.com';
+  String get username => '';
+  String get password => '';
+
+  Stream<MqttSettings> getByKey(String key);
+  Future<int> update({String key, String value});
+  Future<List<MqttSettings>> getAll();
+}
+
+// TODO: Research Moor Daos
+class MqttRepository implements IMqttRepository {
   final ApplicationDb _database;
 
   MqttRepository(this._database);
@@ -10,16 +23,29 @@ class MqttRepository {
   String get username => '';
   String get password => '';
 
-  Stream<MqttSettings> getSetting(String key) {
+  Stream<MqttSettings> getByKey(String key) {
     final query = _database
         .select(_database.mqttSettingsEntity)
-        ..where((settings) => settings.key.equals(key));
+        ..limit(1);
+        //..where((settings) => settings.key.equals(key));
 
     return query.watchSingle();
   }
 
   /// Returns the id of the inserted element
-  Future<int> addSetting(MqttSettingsEntityCompanion setting) {
-    return _database.into(_database.mqttSettingsEntity).insert(setting);
+  Future<int> update({String key, String value}) {
+    print("Persisting setting $key:$value");
+
+    final query =_database
+       .update(_database.mqttSettingsEntity)
+      ..where((settings) => settings.key.equals(key));
+
+    final deltaCompanion = MqttSettingsEntityCompanion(value: Value(value));
+    return query.write(deltaCompanion);
+  }
+
+  @override
+  Future<List<MqttSettings>> getAll() {
+    // TODO: implement getAll
   }
 }
