@@ -643,3 +643,10 @@ MigrationBackup/
 .ionide/
 
 # End of https://www.toptal.com/developers/gitignore/api/androidstudio,flutter,dart,darteditor,visualstudiocode,visualstudio
+
+## --------------------------------------------------
+## Custom entries
+## --------------------------------------------------
+
+# Exclude generated files (for instance: moor database files)
+**/*.g.dart
