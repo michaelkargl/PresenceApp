@@ -18,3 +18,17 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter, view our
 [online documentation](https://flutter.dev/docs), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Starting
+
+This project uses a mobile-first approach and can therefore be run without android / ios emulator.
+
+1. Fetch all external package dependencies
+   `flutter pub get`
+1. [Generate repository classes](https://moor.simonbinder.eu/docs/getting-started/#generating-the-code) \
+   `flutter packages pub run build_runner build`
+1. Run the app
+   * List all available flutter devices\
+    `flutter devices`
+   * Run the application under the device of your choice. On windows\
+     `flutter run -d edge`
