@@ -1,0 +1,3 @@
+class IDisposable {
+  void dispose() {}
+}
