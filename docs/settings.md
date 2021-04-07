@@ -1,9 +1,7 @@
 ```mermaid
 classDiagram
 
-class SettingWidget {
-
-}
+class SettingWidget
 class SettingsPage
 class SettingBuilder
 class AppSettingBloc
