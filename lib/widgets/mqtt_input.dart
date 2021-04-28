@@ -10,21 +10,21 @@ import 'package:hello_mqtt/widgets/app_settings.dart';
 
 class MqttInput extends StatefulWidget {
   final IUnitOfWork _unitOfWork;
+  final AppSettingsBloc _appSettings;
 
-  MqttInput(this._unitOfWork);
+  MqttInput(this._unitOfWork, this._appSettings);
 
   @override
-  State<StatefulWidget> createState() => new _MqttInputState(_unitOfWork);
+  State<StatefulWidget> createState() => new _MqttInputState(_unitOfWork, this._appSettings);
 }
 
 class _MqttInputState extends State<MqttInput>  {
   final IUnitOfWork _unitOfWork;
-  AppSettingsBloc _appSettingsBloc;
+  final AppSettingsBloc _appSettings;
   MqttMessagingBloc _messagingBloc;
 
-  _MqttInputState(this._unitOfWork) {
-    _appSettingsBloc = new AppSettingsBloc(_unitOfWork);
-    _messagingBloc = new MqttMessagingBloc(_appSettingsBloc, _unitOfWork);
+  _MqttInputState(this._unitOfWork, this._appSettings) {
+    _messagingBloc = new MqttMessagingBloc(_appSettings, _unitOfWork);
   }
 
   @override
@@ -34,7 +34,6 @@ class _MqttInputState extends State<MqttInput>  {
         _buildContentInput(),
         _buildInputSummary(),
         _buildSendButton(),
-        _buildSettingsButton(),
         _buildColorPicker()
       ],
     );
@@ -75,25 +74,6 @@ class _MqttInputState extends State<MqttInput>  {
           ColorPickerType.custom: true,
           ColorPickerType.wheel: true,
         });
-  }
-
-  Widget _buildSettingsButton() {
-    return ElevatedButton(
-        onPressed: _navigateToSettingsScreen,
-        child: Row(
-          children: [
-            Icon(Icons.wheelchair_pickup),
-            Text("Settings")
-          ]
-        )
-    );
-  }
-
-  void _navigateToSettingsScreen() async {
-    await Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => AppSettings(_appSettingsBloc))
-    );
   }
 
   Widget _buildSendButton() {

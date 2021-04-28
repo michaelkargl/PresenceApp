@@ -32,3 +32,10 @@ This project uses a mobile-first approach and can therefore be run without andro
     `flutter devices`
    * Run the application under the device of your choice. On windows\
      `flutter run -d edge`
+
+### Known analytics
+
+By default, after install, Dart enables google analytics which can be disabled with
+```powershell
+dart --disable-analytics
+```

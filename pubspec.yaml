@@ -28,6 +28,7 @@ dependencies:
   flex_color_picker: any
   http: any
   moor:                       # Moor core package defining most apis
+  moor_db_viewer: 3.0.0
   sqlite3_flutter_libs:       # Ships the latest sqlite3 version with your Android or iOS app
   path_provider:              # -+ Used to find a suitable location to store the
   path:                       # -+ database. Maintained by the Flutter and Dart team

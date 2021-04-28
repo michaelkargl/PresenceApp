@@ -9,10 +9,8 @@ class AppSettingsBloc {
     urlInputStream.listen((url) {
       _unitOfWork.mqttRepository.update(key: 'broker', value: url);
     });
-        //.doOnData((event) => print(event))
-        //.where((url) => url != null)
-        //.debounceTime(Duration(microseconds: 700))
   }
+
   StreamController<String> _topicController = StreamController.broadcast(); // ignore: close_sinks
   StreamController<String> urlController   = StreamController.broadcast(); // ignore: close_sinks
 
