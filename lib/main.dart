@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:get_it/get_it.dart';
 import 'package:hello_mqtt/dataaccess/UnitOfWork.dart';
 import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
 import 'package:hello_mqtt/widgets/app_settings.dart';
@@ -7,22 +8,37 @@ import 'package:moor_db_viewer/moor_db_viewer.dart';
 import 'dataaccess/ApplicationDb.dart';
 import 'widgets/mqtt_input.dart';
 
+Future<GetIt> setupIocContainerAsync() async {
+  var container = GetIt.instance;
+
+  // Register database services
+  var appDb = await openConnectionWeb('db.sqlite');
+  container.registerSingleton<ApplicationDb>(appDb);
+  container.registerFactory<IUnitOfWork>(
+      () => new UnitOfWork(container.get<ApplicationDb>()));
+
+  // Register Blocs
+  container.registerFactory<AppSettingsBloc>(
+      () => new AppSettingsBloc(container.get<IUnitOfWork>()));
+
+  // Register widgets
+  container.registerLazySingleton(() => MyApp());
+  container.registerFactory<MoorDbViewer>(
+      () => MoorDbViewer(container.get<ApplicationDb>()));
+  container.registerFactory<AppSettings>(
+      () => AppSettings(container.get<AppSettingsBloc>()));
+  container.registerFactory<MqttInput>(() => MqttInput(
+      container.get<IUnitOfWork>(), container.get<AppSettingsBloc>()));
+
+  return container;
+}
+
 void main() async {
-  // TODO: Move to config file
-  // TODO: Research IoC Container
-  final _database = await openConnectionWeb('db.sqlite');
-  final _unitOfWork = new UnitOfWork(_database);
-  final _appSettingsBloc = new AppSettingsBloc(_unitOfWork);
-  runApp(MyApp(_database, _unitOfWork, _appSettingsBloc));
+  var container = await setupIocContainerAsync();
+  runApp(container.get<MyApp>());
 }
 
 class MyApp extends StatelessWidget {
-  final IUnitOfWork _unitOfWork;
-  final ApplicationDb _database;
-  final AppSettingsBloc _appSettings;
-
-  MyApp(this._database, this._unitOfWork, this._appSettings);
-
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
@@ -44,29 +60,30 @@ class MyApp extends StatelessWidget {
         // closer together (more dense) than on mobile platforms.
         visualDensity: VisualDensity.adaptivePlatformDensity,
       ),
-      home: MyHomePage(_database, _unitOfWork, _appSettings, title: 'Flutter Demo Home Page'),
+      home: MyHomePage(title: 'Flutter Demo Home Page'),
     );
   }
 }
 
 class MyHomePage extends StatefulWidget {
-  final IUnitOfWork _unitOfWork;
-  final ApplicationDb _database;
-  final AppSettingsBloc _appSettings;
   String title;
 
-  MyHomePage(this._database, this._unitOfWork, this._appSettings, {this.title});
+  MyHomePage({this.title});
 
   @override
-  _MyHomePageState createState() => _MyHomePageState(this._database, this._unitOfWork, _appSettings);
+  _MyHomePageState createState() => _MyHomePageState(
+      GetIt.instance.get<MoorDbViewer>(),
+      GetIt.instance.get<MqttInput>(),
+      GetIt.instance.get<AppSettings>());
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  final IUnitOfWork _unitOfWork;
-  final ApplicationDb _database;
-  final AppSettingsBloc _appSettings;
+  final AppSettings _appSettingsWidget;
+  final MoorDbViewer _moorDbViewerWidget;
+  final MqttInput _mqttInputWidget;
 
-  _MyHomePageState(this._database, this._unitOfWork, this._appSettings);
+  _MyHomePageState(
+      this._moorDbViewerWidget, this._mqttInputWidget, this._appSettingsWidget);
 
   @override
   Widget build(BuildContext context) {
@@ -83,18 +100,16 @@ class _MyHomePageState extends State<MyHomePage> {
           title: Text(widget.title),
           actions: [
             IconButton(
-              icon: Icon(Icons.code_rounded),
-              tooltip: 'Open storage explorer',
-              onPressed: () {
-                Navigator.of(context).push(
-                    MaterialPageRoute(builder: (context) => MoorDbViewer(_database))
-                );
-              }),
+                icon: Icon(Icons.code_rounded),
+                tooltip: 'Open storage explorer',
+                onPressed: () {
+                  Navigator.of(context).push(MaterialPageRoute(
+                      builder: (context) => _moorDbViewerWidget));
+                }),
             IconButton(
-              icon: Icon(Icons.settings),
-              tooltip: 'Open settings',
-              onPressed: () => _navigateToSettingsScreen(_appSettings)
-            ),
+                icon: Icon(Icons.settings),
+                tooltip: 'Open settings',
+                onPressed: _navigateToSettingsScreen),
           ],
         ),
         body: Center(
@@ -116,20 +131,14 @@ class _MyHomePageState extends State<MyHomePage> {
             // axis because Columns are vertical (the cross axis would be
             // horizontal).
             mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              Container(child:
-                MqttInput(_unitOfWork, _appSettings)
-              )
-            ],
+            children: <Widget>[Container(child: _mqttInputWidget)],
           ),
         ) // This trailing comma makes auto-formatting nicer for build methods.
         );
   }
 
-  void _navigateToSettingsScreen(AppSettingsBloc appSettings) async {
+  void _navigateToSettingsScreen() async {
     await Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => AppSettings(appSettings))
-    );
+        context, MaterialPageRoute(builder: (context) => _appSettingsWidget));
   }
 }
