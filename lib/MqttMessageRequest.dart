@@ -4,11 +4,10 @@ class MqttMessageRequest {
 
   MqttMessageRequest({this.topic, this.payload});
 
-  Map<String, dynamic> toJson() =>
-      {
-        'payload': payload,
-        'topic': topic
-      };
+  Map<String, dynamic> toJson() => {
+      'payload': payload,
+      'topic': topic
+    };
 
   bool operator ==(other) => other is MqttMessageRequest
       && other.topic == this.topic

@@ -22,6 +22,7 @@ class MqttRepository implements IMqttRepository {
   // One can use a public broker for testing
   // Use https://test.mosquitto.org/ as broker
   //     Broker: ws://test.mosquitto.org
+  //     Path: /mqtt
   //     Port: 8080
   // and use the emqx dashboard to monitor the traffic
   // https://www.emqx.io/mqtt/public-mqtt5-broker
