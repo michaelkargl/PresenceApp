@@ -10,7 +10,7 @@ abstract class IMqttRepository {
   int get port;
 
   Stream<MqttSettings> watchById(int id);
-  Future<int> update(MqttSettingsEntityCompanion deltaCompanion);
+  Future<int> update(int id, MqttSettingsEntityCompanion deltaCompanion);
 }
 
 // TODO: Research Moor Daos
@@ -43,8 +43,7 @@ class MqttRepository implements IMqttRepository {
   }
 
   /// Returns the id of the inserted element
-  Future<int> update(MqttSettingsEntityCompanion deltaCompanion) async {
-    final int id = deltaCompanion.id.value;
+  Future<int> update(int id, MqttSettingsEntityCompanion deltaCompanion) async {
     print("Updating mqtt_setting $id");
 
     final query = _database.update(_database.mqttSettingsEntity)
