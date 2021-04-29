@@ -36,7 +36,7 @@ class MqttMessagingBloc implements IDisposable {
 
     mqttMessageStream = CombineLatestStream.combine2(
         payloadStream,
-        appSettings.topicStream,
+        appSettings.settingsStream.map((settings) => settings.commandTopic),
         (payload, topic) {
           print("payloadStream: $payload");
           return new MqttMessageRequest(
