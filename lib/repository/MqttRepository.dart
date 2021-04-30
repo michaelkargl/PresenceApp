@@ -9,7 +9,7 @@ abstract class IMqttRepository {
   String get password;
   int get port;
 
-  Stream<MqttSettings> watchById(int id);
+  Stream<MqttSettings> watch();
   Future<int> update(int id, MqttSettingsEntityCompanion deltaCompanion);
 }
 
@@ -33,11 +33,9 @@ class MqttRepository implements IMqttRepository {
   String get username => '';
   String get password => '';
 
-  Stream<MqttSettings> watchById(int id) {
-    print("Watching entity with id $id");
-    final query = _database.select(_database.mqttSettingsEntity)
-      ..limit(1)
-      ..where((settings) => settings.id.equals(id));
+  Stream<MqttSettings> watch() {
+    final query = _database.select(_database.mqttSettingsEntity)..limit(1);
+    //..where((settings) => settings.id.equals(id));
 
     return query.watchSingle();
   }

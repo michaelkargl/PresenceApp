@@ -27,50 +27,32 @@ class MqttMessagingBloc implements IDisposable {
   Sink<String> get payloadSink => _payloadController.sink;
   Sink<Null> get sendSink => _sendSubject.sink;
 
-
-  MqttMessagingBloc(
-      AppSettingsBloc appSettings,
-      IUnitOfWork unitOfWork
-  ) {
+  MqttMessagingBloc(AppSettingsBloc appSettings, IUnitOfWork unitOfWork) {
     final mqttSettings = unitOfWork.mqttRepository;
 
-    mqttMessageStream = CombineLatestStream.combine2(
-        payloadStream,
-        appSettings.settingsStream.map((settings) => settings.commandTopic),
-        (payload, topic) {
-          print("payloadStream: $payload");
-          return new MqttMessageRequest(
-              payload: payload,
-              topic: topic
-          );
-        }).asBroadcastStream();
+    final appSettings$ = appSettings.stream.where((s) => s != null);
+    final commandTopic$ = appSettings$.map((s) => s.commandTopic);
+    mqttMessageStream =
+        CombineLatestStream.combine2(payloadStream, commandTopic$, (payload, topic) {
+      print("payloadStream: $payload");
+      return new MqttMessageRequest(payload: payload, topic: topic);
+    }).asBroadcastStream();
 
     final mqttClient = new MqttClientCrossPicker().pick();
     _mqttMessageService = new MqttMessageService(mqttClient);
 
     colorStream.listen((event) {
-      var request = new MqttMessageRequest(
-          topic: unitOfWork.mqttRepository.topic,
-          payload: event.toString()
-      );
+      var request =
+          new MqttMessageRequest(topic: unitOfWork.mqttRepository.topic, payload: event.toString());
 
-      _publishMessage(
-          request,
-          mqttSettings.username,
-          mqttSettings.password);
+      _publishMessage(request, mqttSettings.username, mqttSettings.password);
     });
 
     // Emits the most recently emitted message (if any) emitted by the source
     // Stream since the previous emission from the sendStream.
-    mqttMessageStream
-        .sample(sendStream)
-        .distinct()
-        .listen((message) {
-          _publishMessage(
-              message,
-              mqttSettings.username,
-              mqttSettings.password);
-      });
+    mqttMessageStream.sample(sendStream).distinct().listen((message) {
+      _publishMessage(message, mqttSettings.username, mqttSettings.password);
+    });
 
     _mqttMessageService
         .subscribe(mqttSettings.topic, MqttQos.atLeastOnce)
@@ -88,8 +70,8 @@ class MqttMessagingBloc implements IDisposable {
   // TODO: Refactor username and password into inputs
   Future _publishMessage(MqttMessageRequest message, String username, String password) async {
     //if (_mqttMessageService.connectionState != MqttConnectionState.connected) {
-       print("Connecting to mqtt broker...");
-       await _mqttMessageService.connect(username, password);
+    print("Connecting to mqtt broker...");
+    await _mqttMessageService.connect(username, password);
     //}
 
     if (_mqttMessageService.connectionState == MqttConnectionState.connected) {

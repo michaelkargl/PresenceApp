@@ -8,8 +8,7 @@ import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
 // see: https://medium.com/filledstacks/how-to-call-a-function-on-start-in-flutter-stateless-widgets-28d90ab3bf49
 class AppSettings extends StatelessWidget {
   final AppSettingsBloc _appSettingsBloc;
-  final TextEditingController _urlController =
-      new TextEditingController(text: 'default');
+  final TextEditingController _urlController = new TextEditingController(text: 'default');
 
   AppSettings(this._appSettingsBloc);
 
@@ -34,9 +33,7 @@ class AppSettings extends StatelessWidget {
   Widget _buildUrlInput() {
     return TextField(
       decoration: InputDecoration(
-          icon: Icon(Icons.auto_awesome),
-          hintText: 'https://',
-          labelText: 'Broker Url'),
+          icon: Icon(Icons.auto_awesome), hintText: 'https://', labelText: 'Broker Url'),
       onChanged: _appSettingsBloc.urlSink.add,
       controller: _urlController,
     );
@@ -44,12 +41,9 @@ class AppSettings extends StatelessWidget {
 
   Widget _buildTopicInput() {
     return TextField(
-      decoration: InputDecoration(
-          icon: Icon(Icons.auto_awesome),
-          hintText: 'Mqtt Topic',
-          labelText: 'Topic'),
-      onChanged: _appSettingsBloc.topicSink.add
-    );
+        decoration: InputDecoration(
+            icon: Icon(Icons.auto_awesome), hintText: 'Mqtt Topic', labelText: 'Topic'),
+        onChanged: _appSettingsBloc.topicSink.add);
   }
 
   Widget _buildDebugOutput() {
@@ -65,14 +59,15 @@ class AppSettings extends StatelessWidget {
     return BlocProvider(
         create: (_) => _appSettingsBloc,
         child: BlocBuilder<AppSettingsBloc, MqttSettings>(
+            buildWhen: (previous, current) => current != null,
             builder: (context, settings) {
-          print("---------------------------------------------");
-          return Column(children: [
-            Text("Url persisted"),
-            Text("${settings?.brokerHost}"),
-            Text("Topic persisted"),
-            Text("${settings?.commandTopic}"),
-          ]);
-        }));
+              print("---------------------------------------------");
+              return Column(children: [
+                Text("Url persisted"),
+                Text("${settings?.brokerHost}"),
+                Text("Topic persisted"),
+                Text("${settings?.commandTopic}"),
+              ]);
+            }));
   }
 }
