@@ -1,15 +1,13 @@
-class MqttMessageRequest {
-  String topic;
-  String payload;
+import 'package:equatable/equatable.dart';
+
+class MqttMessageRequest extends Equatable {
+  final String topic;
+  final String payload;
 
   MqttMessageRequest({this.topic, this.payload});
 
-  Map<String, dynamic> toJson() => {
-      'payload': payload,
-      'topic': topic
-    };
+  Map<String, dynamic> toJson() => {'payload': payload, 'topic': topic};
 
-  bool operator ==(other) => other is MqttMessageRequest
-      && other.topic == this.topic
-      && other.payload == this.payload;
+  @override
+  List<Object> get props => [this.topic, this.payload];
 }
