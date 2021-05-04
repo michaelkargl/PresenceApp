@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:get_it/get_it.dart';
@@ -14,28 +15,31 @@ Future<GetIt> setupIocContainerAsync() async {
   // Register database services
   var appDb = await openConnectionWeb('db.sqlite');
   container.registerSingleton<ApplicationDb>(appDb);
-  container.registerFactory<IUnitOfWork>(
-      () => new UnitOfWork(container.get<ApplicationDb>()));
+  container.registerFactory<IUnitOfWork>(() => new UnitOfWork(container.get<ApplicationDb>()));
 
   // Register Blocs
-  container.registerFactory<AppSettingsBloc>(
-      () => new AppSettingsBloc(container.get<IUnitOfWork>()));
+  container
+      .registerFactory<AppSettingsBloc>(() => new AppSettingsBloc(container.get<IUnitOfWork>()));
 
   // Register widgets
   container.registerLazySingleton(() => MyApp());
-  container.registerFactory<MoorDbViewer>(
-      () => MoorDbViewer(container.get<ApplicationDb>()));
-  container.registerFactory<AppSettings>(
-      () => AppSettings(container.get<AppSettingsBloc>()));
-  container.registerFactory<MqttInput>(() => MqttInput(
-      container.get<IUnitOfWork>(), container.get<AppSettingsBloc>()));
+  container.registerFactory<MoorDbViewer>(() => MoorDbViewer(container.get<ApplicationDb>()));
+  container.registerFactory<AppSettings>(() => AppSettings(container.get<AppSettingsBloc>()));
+  container.registerFactory<MqttInput>(
+      () => MqttInput(container.get<IUnitOfWork>(), container.get<AppSettingsBloc>()));
 
   return container;
 }
 
+Future<void> configureApplication() async {
+  await setupIocContainerAsync();
+
+  EquatableConfig.stringify = true;
+}
+
 void main() async {
-  var container = await setupIocContainerAsync();
-  runApp(container.get<MyApp>());
+  final appWidget = GetIt.instance.get<MyApp>();
+  runApp(appWidget);
 }
 
 class MyApp extends StatelessWidget {
@@ -71,10 +75,8 @@ class MyHomePage extends StatefulWidget {
   MyHomePage({this.title});
 
   @override
-  _MyHomePageState createState() => _MyHomePageState(
-      GetIt.instance.get<MoorDbViewer>(),
-      GetIt.instance.get<MqttInput>(),
-      GetIt.instance.get<AppSettings>());
+  _MyHomePageState createState() => _MyHomePageState(GetIt.instance.get<MoorDbViewer>(),
+      GetIt.instance.get<MqttInput>(), GetIt.instance.get<AppSettings>());
 }
 
 class _MyHomePageState extends State<MyHomePage> {
@@ -82,8 +84,7 @@ class _MyHomePageState extends State<MyHomePage> {
   final MoorDbViewer _moorDbViewerWidget;
   final MqttInput _mqttInputWidget;
 
-  _MyHomePageState(
-      this._moorDbViewerWidget, this._mqttInputWidget, this._appSettingsWidget);
+  _MyHomePageState(this._moorDbViewerWidget, this._mqttInputWidget, this._appSettingsWidget);
 
   @override
   Widget build(BuildContext context) {
@@ -103,8 +104,8 @@ class _MyHomePageState extends State<MyHomePage> {
                 icon: Icon(Icons.code_rounded),
                 tooltip: 'Open storage explorer',
                 onPressed: () {
-                  Navigator.of(context).push(MaterialPageRoute(
-                      builder: (context) => _moorDbViewerWidget));
+                  Navigator.of(context)
+                      .push(MaterialPageRoute(builder: (context) => _moorDbViewerWidget));
                 }),
             IconButton(
                 icon: Icon(Icons.settings),
@@ -138,7 +139,6 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   void _navigateToSettingsScreen() async {
-    await Navigator.push(
-        context, MaterialPageRoute(builder: (context) => _appSettingsWidget));
+    await Navigator.push(context, MaterialPageRoute(builder: (context) => _appSettingsWidget));
   }
 }
