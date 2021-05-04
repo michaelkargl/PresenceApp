@@ -14,7 +14,8 @@ class MqttMessagingBloc implements IDisposable {
   StreamController<Null> _sendSubject = StreamController.broadcast();
   StreamController<Color> _colorController = StreamController.broadcast();
 
-  Stream<MqttMessageRequest> mqttMessageStream;
+  // TODO: #15 late final
+  Stream<MqttMessageRequest> mqttMessageStream$;
   MqttMessageService _mqttMessageService;
 
   Stream<String> get urlStream => _urlController.stream.asBroadcastStream();
@@ -29,10 +30,10 @@ class MqttMessagingBloc implements IDisposable {
 
   MqttMessagingBloc(AppSettingsBloc appSettings, IUnitOfWork unitOfWork) {
     final mqttSettings = unitOfWork.mqttRepository;
-
     final appSettings$ = appSettings.stream.where((s) => s != null);
     final commandTopic$ = appSettings$.map((s) => s.commandTopic);
-    mqttMessageStream =
+
+    mqttMessageStream$ =
         CombineLatestStream.combine2(payloadStream, commandTopic$, (payload, topic) {
       print("payloadStream: $payload");
       return new MqttMessageRequest(payload: payload, topic: topic);
@@ -50,7 +51,7 @@ class MqttMessagingBloc implements IDisposable {
 
     // Emits the most recently emitted message (if any) emitted by the source
     // Stream since the previous emission from the sendStream.
-    mqttMessageStream.sample(sendStream).distinct().listen((message) {
+    mqttMessageStream$.sample(sendStream).distinct().listen((message) {
       _publishMessage(message, mqttSettings.username, mqttSettings.password);
     });
 

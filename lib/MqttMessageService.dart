@@ -1,18 +1,18 @@
-import 'dart:io';
 import 'package:mqtt_client/mqtt_client.dart';
 import 'IDisposable.dart';
 
+abstract class IMqttMessageService extends IDisposable {
+  MqttConnectionState get connectionState;
 
-class IMqttMessageService extends IDisposable {
-  Future<void> connect(String username, String password) {}
-  void unsubscribe(String topic) {}
-  void publish(String topic, String payload, {MqttQos qualityOfService = MqttQos.atLeastOnce}) {}
-  Future<Stream<List<MqttReceivedMessage<MqttMessage>>>> subscribe(String topic, MqttQos qualityOfService) => null;
-  MqttConnectionState get connectionState => null;
+  Future<void> connect(String username, String password);
+  void unsubscribe(String topic);
+  void publish(String topic, String payload, {MqttQos qualityOfService = MqttQos.atLeastOnce});
+  Future<Stream<List<MqttReceivedMessage<MqttMessage>>>> subscribe(
+      String topic, MqttQos qualityOfService);
 }
 
 class MqttMessageService implements IMqttMessageService {
-  MqttClient _client;
+  final MqttClient _client;
 
   MqttMessageService(this._client);
 
@@ -23,7 +23,6 @@ class MqttMessageService implements IMqttMessageService {
   Future<void> connect(String username, String password) async {
     try {
       await _client.connect(username, password);
-
     } on Exception catch (e) {
       print('Mqtt connection failed. $e');
       _client.disconnect();
@@ -32,8 +31,8 @@ class MqttMessageService implements IMqttMessageService {
 
   @override
   Future<Stream<List<MqttReceivedMessage<MqttMessage>>>> subscribe(
-      String topic, MqttQos qualityOfService
-  ) async {
+      String topic, MqttQos qualityOfService) async {
+    // TODO: #5 Username, password from AppSettings
     await connect(null, null);
     _client.subscribe(topic, qualityOfService);
     return _client.updates;
