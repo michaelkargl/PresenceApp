@@ -23,9 +23,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  rxdart: ^0.25.0
+  rxdart: ^0.26.0
   mqtt_client: # Flutter MQTT
-  flex_color_picker: any
+  flex_color_picker: ^2.0.0
   http: any
   moor: # Moor core package defining most apis
   moor_db_viewer: 3.0.0
