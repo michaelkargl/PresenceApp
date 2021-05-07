@@ -38,6 +38,8 @@ Future<void> configureApplication() async {
 }
 
 void main() async {
+  await configureApplication();
+  
   final appWidget = GetIt.instance.get<MyApp>();
   runApp(appWidget);
 }
