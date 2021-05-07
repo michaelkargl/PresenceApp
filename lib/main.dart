@@ -72,9 +72,9 @@ class MyApp extends StatelessWidget {
 }
 
 class MyHomePage extends StatefulWidget {
-  String title;
+  late final String title;
 
-  MyHomePage({this.title});
+  MyHomePage({required this.title});
 
   @override
   _MyHomePageState createState() => _MyHomePageState(GetIt.instance.get<MoorDbViewer>(),
