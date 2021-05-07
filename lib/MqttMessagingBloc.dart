@@ -6,6 +6,7 @@ import 'package:hello_mqtt/MqttMessageService.dart';
 import 'package:hello_mqtt/dataaccess/UnitOfWork.dart';
 import 'package:hello_mqtt/mqtt/MqttClientCrossPicker.dart';
 import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
+import 'package:moor/moor.dart';
 import 'package:rxdart/rxdart.dart';
 
 class MqttMessagingBloc implements IDisposable {
@@ -14,12 +15,11 @@ class MqttMessagingBloc implements IDisposable {
   StreamController<Null> _sendSubject = StreamController.broadcast();
   StreamController<Color> _colorController = StreamController.broadcast();
 
-  // TODO: #15 late final
-  Stream<MqttMessageRequest> mqttMessageStream$;
-  MqttMessageService _mqttMessageService;
+  late final Stream<MqttMessageRequest> mqttMessageStream$;
+  late final MqttMessageService _mqttMessageService;
 
   Stream<String> get urlStream => _urlController.stream.asBroadcastStream();
-  Stream<String> get payloadStream => _payloadController.stream.asBroadcastStream();
+  Stream<String> get payloadStream$ => _payloadController.stream.asBroadcastStream();
   Stream<Null> get sendStream => _sendSubject.stream;
   Stream<Color> get colorStream => _colorController.stream;
 
@@ -30,13 +30,15 @@ class MqttMessagingBloc implements IDisposable {
 
   MqttMessagingBloc(AppSettingsBloc appSettings, IUnitOfWork unitOfWork) {
     final mqttSettings = unitOfWork.mqttRepository;
-    final appSettings$ = appSettings.stream.where((s) => s != null);
+    final appSettings$ = appSettings.stream;
     final commandTopic$ = appSettings$.map((s) => s.commandTopic);
 
-    mqttMessageStream$ =
-        CombineLatestStream.combine2(payloadStream, commandTopic$, (payload, topic) {
+    mqttMessageStream$ = CombineLatestStream.combine2(
+      payloadStream$, 
+      commandTopic$.where((t) => t != null),
+      (String payload, String? topic) {
       print("payloadStream: $payload");
-      return new MqttMessageRequest(payload: payload, topic: topic);
+      return new MqttMessageRequest(payload: payload, topic: topic!);
     }).asBroadcastStream();
 
     final mqttClient = new MqttClientCrossPicker().pick();
@@ -58,12 +60,13 @@ class MqttMessagingBloc implements IDisposable {
     _mqttMessageService
         .subscribe(mqttSettings.topic, MqttQos.atLeastOnce)
         .then((subscriptionUpdates) {
-      subscriptionUpdates.listen((List<MqttReceivedMessage<MqttMessage>> messages) {
-        final MqttPublishMessage message = messages[0].payload;
-        final rawPayload = message.payload.message;
-        final stringPayload = MqttPublishPayload.bytesToStringAsString(rawPayload);
-
-        print(stringPayload);
+      subscriptionUpdates?.listen((List<MqttReceivedMessage<MqttMessage>> messages) {
+        messages.forEach((message) {
+          final receivedMessage = message.payload as MqttPublishMessage;
+          final rawPayload = receivedMessage.payload.message!;
+          final stringPayload = MqttPublishPayload.bytesToStringAsString(rawPayload);
+          print(stringPayload);
+        });
       });
     });
   }

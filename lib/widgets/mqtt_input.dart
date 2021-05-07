@@ -21,7 +21,7 @@ class MqttInput extends StatefulWidget {
 class _MqttInputState extends State<MqttInput> {
   final IUnitOfWork _unitOfWork;
   final AppSettingsBloc _appSettings;
-  MqttMessagingBloc _messagingBloc;
+  late final MqttMessagingBloc _messagingBloc;
 
   _MqttInputState(this._unitOfWork, this._appSettings) {
     _messagingBloc = new MqttMessagingBloc(_appSettings, _unitOfWork);
@@ -88,7 +88,7 @@ class _MqttInputState extends State<MqttInput> {
         StreamBuilder<MqttMessageRequest>(
             stream: _messagingBloc.mqttMessageStream$,
             builder: (context, snapshot) {
-              var json = jsonEncode(snapshot?.data);
+              var json = jsonEncode(snapshot.data);
               return Text('Summary: $json');
             })
       ],

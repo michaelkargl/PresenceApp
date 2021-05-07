@@ -18,16 +18,20 @@ abstract class IAppSettingsBloc implements IDisposable {
   Future<void> fetchSettingsAsync();
 }
 
+// TODO #17: Replaced during issue 'Reimplement existing BLoCs using Events'
+late final defaultMqttSetting = MqttSettings(id: 0, brokerPort: 1883);
+
 class AppSettingsBloc extends Cubit<MqttSettings> implements IAppSettingsBloc {
   final IUnitOfWork _unitOfWork;
   final List<StreamSubscription<dynamic>> _subscriptions = [];
   final TextEditingController _topicTextEditingController = new TextEditingController(text: "bla");
 
-  AppSettingsBloc(this._unitOfWork) : super(null) {
+  AppSettingsBloc(this._unitOfWork) : super(defaultMqttSetting) {
     print("Instantiating new AppSettingsBloc instance");
 
-    final mqttSettings$ = super.stream.where((s) => s != null).distinct();
+    final mqttSettings$ = super.stream.distinct();
     final mqttSettingsId$ = mqttSettings$
+        .where((s) => !s.id.isNaN)
         .map((s) => s.id)
         .distinct()
         .doOnData((id) => print("Received mqttSettingsId: $id"));
@@ -35,12 +39,17 @@ class AppSettingsBloc extends Cubit<MqttSettings> implements IAppSettingsBloc {
     // combineLatest starts emitting once all elements have emitted at least once
     // ignore: cancel_subscriptions
     final updateSubscription = CombineLatestStream.combine3(
-        urlInputStream.startWith(null).distinct(),
-        _topicInputStream.startWith(null).distinct(),
-        mqttSettingsId$,
-        (urlInput, topicInput, entityId) => [urlInput, topicInput, entityId]).listen((tuple) {
+      urlInputStream.startWith('').distinct(),
+      _topicInputStream.startWith('').distinct(),
+      mqttSettingsId$,
+      (urlInput, topicInput, entityId) => [urlInput, topicInput, entityId]
+    ).listen((tuple) {
+      // TODO #16: Evaluate Tuples
       print('AppSettingsBloc: updateSubscription triggered...');
-      _handleUpdateSettingsSubscriptionAsync(id: tuple[2], url: tuple[0], topic: tuple[1]);
+      _handleUpdateSettingsSubscriptionAsync(
+        id: tuple[2] as int,
+        url: tuple[0] as String,
+        topic: tuple[1] as String);
     });
 
     _subscriptions.addAll([updateSubscription]);
@@ -52,10 +61,10 @@ class AppSettingsBloc extends Cubit<MqttSettings> implements IAppSettingsBloc {
   StreamController<String> urlController = StreamController.broadcast(); // ignore: close_sinks
 
   // public streams
-  Stream<String> get urlInputStream => urlController.stream.asBroadcastStream().doOnEach(
-      (notification) => print("[${notification.kind}] Url input stream: ${notification.value}"));
-  Stream<String> get _topicInputStream => _topicController.stream.asBroadcastStream().doOnEach(
-      (notification) => print("[${notification.kind}] Topic input stream: ${notification.value}"));
+  Stream<String> get urlInputStream => urlController.stream.asBroadcastStream().doOnData(
+      (data) => print("[OnData] Url input stream: $data"));
+  Stream<String> get _topicInputStream => _topicController.stream.asBroadcastStream().doOnData(
+      (data) => print("[OnData] Topic input stream: $data"));
 
   // public sinks
   Sink<String> get topicSink => _topicController.sink;
@@ -72,12 +81,12 @@ class AppSettingsBloc extends Cubit<MqttSettings> implements IAppSettingsBloc {
     emit(settings);
   }
 
-  void _handleUpdateSettingsSubscriptionAsync({int id, String topic, String url}) async {
+  void _handleUpdateSettingsSubscriptionAsync({required int id, String? topic, String? url}) async {
     var companion = new MqttSettingsEntityCompanion(
         commandTopic: topic != null ? Value(topic) : Value.absent(),
         brokerHost: url != null ? Value(url) : Value.absent());
 
-    _updateSettingsByCompanionAsync(super.state?.id, companion);
+    _updateSettingsByCompanionAsync(id, companion);
   }
 
   void _updateSettingsByCompanionAsync(int id, MqttSettingsEntityCompanion updateCompanion) async {

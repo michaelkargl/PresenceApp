@@ -64,9 +64,9 @@ class AppSettings extends StatelessWidget {
               print("---------------------------------------------");
               return Column(children: [
                 Text("Url persisted"),
-                Text("${settings?.brokerHost}"),
+                Text("${settings.brokerHost}"),
                 Text("Topic persisted"),
-                Text("${settings?.commandTopic}"),
+                Text("${settings.commandTopic}"),
               ]);
             }));
   }

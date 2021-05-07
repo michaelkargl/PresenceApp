@@ -2,12 +2,12 @@ import 'package:mqtt_client/mqtt_client.dart';
 import 'IDisposable.dart';
 
 abstract class IMqttMessageService extends IDisposable {
-  MqttConnectionState get connectionState;
+  MqttConnectionState? get connectionState;
 
   Future<void> connect(String username, String password);
   void unsubscribe(String topic);
   void publish(String topic, String payload, {MqttQos qualityOfService = MqttQos.atLeastOnce});
-  Future<Stream<List<MqttReceivedMessage<MqttMessage>>>> subscribe(
+  Future<Stream<List<MqttReceivedMessage<MqttMessage>>>?> subscribe(
       String topic, MqttQos qualityOfService);
 }
 
@@ -17,7 +17,7 @@ class MqttMessageService implements IMqttMessageService {
   MqttMessageService(this._client);
 
   @override
-  MqttConnectionState get connectionState => _client.connectionStatus.state;
+  MqttConnectionState? get connectionState => _client.connectionStatus?.state;
 
   @override
   Future<void> connect(String username, String password) async {
@@ -29,12 +29,16 @@ class MqttMessageService implements IMqttMessageService {
     }
   }
 
+  // TODO: Does it have to be a future or would a Stream suffice?
   @override
-  Future<Stream<List<MqttReceivedMessage<MqttMessage>>>> subscribe(
+  Future<Stream<List<MqttReceivedMessage<MqttMessage>>>?> subscribe(
       String topic, MqttQos qualityOfService) async {
     // TODO: #5 Username, password from AppSettings
-    await connect(null, null);
+    await connect('', '');
+
+    // TODO: Dispose of the subscription
     _client.subscribe(topic, qualityOfService);
+    
     return _client.updates;
   }
 
@@ -47,7 +51,7 @@ class MqttMessageService implements IMqttMessageService {
   void publish(String topic, String payload, {MqttQos qualityOfService = MqttQos.atLeastOnce}) {
     final payloadBuilder = MqttClientPayloadBuilder();
     payloadBuilder.addString(payload);
-    _client.publishMessage(topic, MqttQos.atLeastOnce, payloadBuilder.payload);
+    _client.publishMessage(topic, MqttQos.atLeastOnce, payloadBuilder.payload!);
   }
 
   @override
