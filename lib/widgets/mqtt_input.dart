@@ -18,10 +18,10 @@ class MqttInput extends StatefulWidget {
   State<StatefulWidget> createState() => new _MqttInputState(_unitOfWork, this._appSettings);
 }
 
-class _MqttInputState extends State<MqttInput>  {
+class _MqttInputState extends State<MqttInput> {
   final IUnitOfWork _unitOfWork;
   final AppSettingsBloc _appSettings;
-  MqttMessagingBloc _messagingBloc;
+  late final MqttMessagingBloc _messagingBloc;
 
   _MqttInputState(this._unitOfWork, this._appSettings) {
     _messagingBloc = new MqttMessagingBloc(_appSettings, _unitOfWork);
@@ -86,9 +86,9 @@ class _MqttInputState extends State<MqttInput>  {
     return Column(
       children: [
         StreamBuilder<MqttMessageRequest>(
-            stream: _messagingBloc.mqttMessageStream,
+            stream: _messagingBloc.mqttMessageStream$,
             builder: (context, snapshot) {
-              var json = jsonEncode(snapshot?.data);
+              var json = jsonEncode(snapshot.data);
               return Text('Summary: $json');
             })
       ],
@@ -100,9 +100,7 @@ class _MqttInputState extends State<MqttInput>  {
       maxLines: null,
       keyboardType: TextInputType.multiline,
       decoration: InputDecoration(
-          icon: Icon(Icons.auto_awesome_mosaic),
-          hintText: 'Payload',
-          labelText: 'Payload'),
+          icon: Icon(Icons.auto_awesome_mosaic), hintText: 'Payload', labelText: 'Payload'),
       onChanged: _messagingBloc.payloadSink.add,
     );
   }
