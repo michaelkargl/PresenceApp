@@ -10,7 +10,7 @@ stateDiagram-v2
         Loading --> Initialized: Success
         Loading --> Error: Error
         Initialized --> UpdatingState: InputReceived
-        UpdatingState --> Initialized: Successful
+        UpdatingState --> Loading: Successful
         UpdatingState --> Error: Error
         Initialized --> Leaving: Leave
         Error --> [*]

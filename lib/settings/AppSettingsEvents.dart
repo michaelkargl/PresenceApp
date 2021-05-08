@@ -18,3 +18,21 @@ class AppSettingsLoadSuccessful extends AppSettingsEvent {
 }
 
 
+class AppSettingsUpdate extends AppSettingsEvent {
+  final String? brokerHost;
+  final int? brokerPort;
+  final String? commandTopic;
+  final String? brokerUsername;
+  final String? brokerPassword;
+
+  AppSettingsUpdate({
+    this.brokerHost,
+    this.brokerPort,
+    this.commandTopic,
+    this.brokerUsername,
+    this.brokerPassword
+  });
+}
+
+
+class AppSettingsUpdateSuccessful extends AppSettingsEvent {}

@@ -2,15 +2,12 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import 'package:hello_mqtt/dataaccess/ApplicationDb.dart';
 import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
 import 'package:hello_mqtt/settings/AppSettingsStates.dart' as blocStates;
 import 'package:hello_mqtt/settings/AppSettingsEvents.dart' as blocEvents;
 
 
-
 class AppSettings extends StatefulWidget {
-
   @override
   State<StatefulWidget> createState() => AppSettingsState.fromContainer();
 }
@@ -30,17 +27,43 @@ class AppSettingsState extends State<AppSettings> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(),
-    body: Center(
-      child: Column(
-        children: [
-          _buildTopicInput(),
-          _buildUrlInput(),
-          _buildDebugOutput(),
-          _buildBlocDebugOutput()
-        ],
-      )
+  appBar: AppBar(),
+  body: Center(
+    child: Column(
+      children: [
+        _buildTopicInput(),
+        _buildUrlInput(),
+
+        BlocProvider.value(
+          value: _appSettingsBloc,
+          child: BlocConsumer<AppSettingsBloc, blocStates.AppSettingsState>(
+          buildWhen: (prev, curr) => prev != curr && curr is blocStates.AppSettingsInitialized,
+          builder: (context, state) {
+            if(!(state is blocStates.AppSettingsInitialized)) {
+              return Text("Loading...");
+            }
+            
+            return Column(children: [
+                    Text("Url persisted"),
+                    Text("${state.settings.brokerHost}"),
+                    Text("Topic persisted"),
+                    Text("${state.settings.commandTopic}"),
+                  ]
+                );
+            },
+            listenWhen: (prev, curr) => prev != curr && curr is blocStates.AppSettingsInitialized,
+            listener: (context, state) {
+              if(state is blocStates.AppSettingsInitialized) {
+                _urlController.text = state.settings.brokerHost ?? '';
+                _urlController.selection = TextSelection.fromPosition(
+                  TextPosition(offset: _urlController.text.length)
+                );
+              }
+            })
+        ),
+      ]
     )
+  )
   );
 
   Widget _buildUrlInput() {
@@ -49,7 +72,10 @@ class AppSettingsState extends State<AppSettings> {
           icon: Icon(Icons.auto_awesome), 
           hintText: 'https://', 
           labelText: 'Broker Url'),
-      onChanged: _appSettingsBloc.urlSink.add,
+      onChanged: (change) {
+        final bloc = _appSettingsBloc; // BlocProvider.of<AppSettingsBloc>(context);
+        bloc.add(new blocEvents.AppSettingsUpdate(brokerHost: change));
+      },
       controller: _urlController,
     );
   }
@@ -58,37 +84,16 @@ class AppSettingsState extends State<AppSettings> {
     return TextField(
         decoration: InputDecoration(
             icon: Icon(Icons.auto_awesome), hintText: 'Mqtt Topic', labelText: 'Topic'),
-        onChanged: _appSettingsBloc.topicSink.add,
+        onChanged:(change) {
+          final bloc = _appSettingsBloc; //BlocProvider.of<AppSettingsBloc>(context);
+          bloc.add(new blocEvents.AppSettingsUpdate(commandTopic: change));
+        },
         controller: _appSettingsBloc.topicTextEditingController);
   }
 
-  Widget _buildDebugOutput() {
-    return Column(children: [
-      Text("Url input:"),
-      StreamBuilder<String>(
-          stream: _appSettingsBloc.urlInputStream,
-          builder: (context, snapshot) => Text("${snapshot.data}")),
-    ]);
-  }
-
-  Widget _buildBlocDebugOutput() {
-    return BlocProvider(
-        create: (_) => _appSettingsBloc,
-        child: BlocBuilder<AppSettingsBloc, blocStates.AppSettingsState>(
-            buildWhen: (previous, current) => current is blocStates.AppSettingsInitialized,
-            builder: (context, state) {
-              if(!(state is blocStates.AppSettingsInitialized)) {
-                return Text("Loading...");
-              }
-              
-              final settings = (state as blocStates.AppSettingsInitialized).settings;
-              print("---------------------------------------------");
-              return Column(children: [
-                Text("Url persisted"),
-                Text("${settings.brokerHost}"),
-                Text("Topic persisted"),
-                Text("${settings.commandTopic}"),
-              ]);
-            }));
+  @override
+  void dispose() {
+    _appSettingsBloc.dispose();    
+    super.dispose();
   }
 }

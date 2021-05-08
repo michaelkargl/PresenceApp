@@ -7,7 +7,6 @@ import 'package:hello_mqtt/dataaccess/UnitOfWork.dart';
 import 'package:hello_mqtt/mqtt/MqttClientCrossPicker.dart';
 import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
 import 'package:hello_mqtt/settings/AppSettingsStates.dart';
-import 'package:moor/moor.dart';
 import 'package:rxdart/rxdart.dart';
 
 class MqttMessagingBloc implements IDisposable {
