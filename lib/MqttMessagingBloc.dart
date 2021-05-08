@@ -6,6 +6,7 @@ import 'package:hello_mqtt/MqttMessageService.dart';
 import 'package:hello_mqtt/dataaccess/UnitOfWork.dart';
 import 'package:hello_mqtt/mqtt/MqttClientCrossPicker.dart';
 import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
+import 'package:hello_mqtt/settings/AppSettingsStates.dart';
 import 'package:moor/moor.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -31,7 +32,10 @@ class MqttMessagingBloc implements IDisposable {
   MqttMessagingBloc(AppSettingsBloc appSettings, IUnitOfWork unitOfWork) {
     final mqttSettings = unitOfWork.mqttRepository;
     final appSettings$ = appSettings.stream;
-    final commandTopic$ = appSettings$.map((s) => s.commandTopic);
+    final commandTopic$ = appSettings$
+    .where((event) => event is AppSettingsInitialized)
+    .map((s) => s as AppSettingsInitialized)
+    .map((s) => s.settings.commandTopic);
 
     mqttMessageStream$ = CombineLatestStream.combine2(
       payloadStream$, 
