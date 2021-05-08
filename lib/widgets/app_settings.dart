@@ -5,14 +5,13 @@ import 'package:get_it/get_it.dart';
 import 'package:hello_mqtt/dataaccess/ApplicationDb.dart';
 import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
 
-
 class AppSettings extends StatefulWidget {
 
   @override
   State<StatefulWidget> createState() => AppSettingsState.fromContainer();
 }
 
-// see: https://medium.com/filledstacks/how-to-call-a-function-on-start-in-flutter-stateless-widgets-28d90ab3bf49
+
 class AppSettingsState extends State<AppSettings> {
   final AppSettingsBloc _appSettingsBloc;
   final TextEditingController _urlController = new TextEditingController(text: 'default');
