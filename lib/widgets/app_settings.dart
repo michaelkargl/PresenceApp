@@ -1,39 +1,53 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:hello_mqtt/dataaccess/ApplicationDb.dart';
 import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
 
-// TODO: Fetch settings onInit()
+
+class AppSettings extends StatefulWidget {
+
+  @override
+  State<StatefulWidget> createState() => AppSettingsState.fromContainer();
+}
+
 // see: https://medium.com/filledstacks/how-to-call-a-function-on-start-in-flutter-stateless-widgets-28d90ab3bf49
-class AppSettings extends StatelessWidget {
+class AppSettingsState extends State<AppSettings> {
   final AppSettingsBloc _appSettingsBloc;
   final TextEditingController _urlController = new TextEditingController(text: 'default');
 
-  AppSettings(this._appSettingsBloc);
+  AppSettingsState(this._appSettingsBloc);
+  AppSettingsState.fromContainer(): this(GetIt.instance.get<AppSettingsBloc>());
 
   @override
-  Widget build(BuildContext context) {
-    //TODO: Doing this here is a bad idea, move to onInit()
-    _appSettingsBloc.fetchSettingsAsync();
+  void initState() {
+    super.initState();
 
-    return Scaffold(
-        appBar: AppBar(),
-        body: Center(
-            child: Column(
-          children: [
-            _buildTopicInput(),
-            _buildUrlInput(),
-            _buildDebugOutput(),
-            _buildCubitDebugOutput()
-          ],
-        )));
+    _appSettingsBloc.fetchSettingsAsync();
   }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(),
+    body: Center(
+      child: Column(
+        children: [
+          _buildTopicInput(),
+          _buildUrlInput(),
+          _buildDebugOutput(),
+          _buildCubitDebugOutput()
+        ],
+      )
+    )
+  );
 
   Widget _buildUrlInput() {
     return TextField(
       decoration: InputDecoration(
-          icon: Icon(Icons.auto_awesome), hintText: 'https://', labelText: 'Broker Url'),
+          icon: Icon(Icons.auto_awesome), 
+          hintText: 'https://', 
+          labelText: 'Broker Url'),
       onChanged: _appSettingsBloc.urlSink.add,
       controller: _urlController,
     );
