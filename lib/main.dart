@@ -4,7 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hello_mqtt/dataaccess/UnitOfWork.dart';
 import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
-import 'package:hello_mqtt/widgets/app_settings.dart';
+import 'package:hello_mqtt/widgets/screens/app_settings.dart';
 import 'package:moor_db_viewer/moor_db_viewer.dart';
 import 'dataaccess/ApplicationDb.dart';
 import 'widgets/mqtt_input.dart';
