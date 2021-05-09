@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hello_mqtt/IDisposable.dart';
+import 'package:hello_mqtt/dataaccess/ApplicationDb.dart';
 import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
 import 'package:hello_mqtt/settings/AppSettingsStates.dart' as blocStates;
 import 'package:hello_mqtt/settings/AppSettingsEvents.dart' as blocEvents;
@@ -13,9 +15,12 @@ class AppSettings extends StatefulWidget {
 }
 
 
-class AppSettingsState extends State<AppSettings> {
+class AppSettingsState extends State<AppSettings> implements IDisposable {
   final AppSettingsBloc _appSettingsBloc;
-  final TextEditingController _urlController = new TextEditingController(text: 'default');
+  final TextEditingController _urlController = new TextEditingController();
+  final TextEditingController _topicController = new TextEditingController();
+  final TextEditingController _usernameController = new TextEditingController();
+  final TextEditingController _passwordController = new TextEditingController();
 
   AppSettingsState(this._appSettingsBloc);
   AppSettingsState.fromContainer(): this(GetIt.instance.get<AppSettingsBloc>());
@@ -28,72 +33,111 @@ class AppSettingsState extends State<AppSettings> {
   @override
   Widget build(BuildContext context) => Scaffold(
   appBar: AppBar(),
-  body: Center(
-    child: Column(
-      children: [
-        _buildTopicInput(),
-        _buildUrlInput(),
+  body: BlocProvider.value(
+    value: _appSettingsBloc,
+    child: Center(
+      child: Column(
+        children: [
+          _buildUrlInput(),
+          _buildTopicInput(),
+          _buildUsernameInput(),
+          _buildPasswordInput(),
 
-        BlocProvider.value(
-          value: _appSettingsBloc,
-          child: BlocConsumer<AppSettingsBloc, blocStates.AppSettingsState>(
-          buildWhen: (prev, curr) => prev != curr && curr is blocStates.AppSettingsInitialized,
-          builder: (context, state) {
-            if(!(state is blocStates.AppSettingsInitialized)) {
-              return Text("Loading...");
-            }
-            
-            return Column(children: [
-                    Text("Url persisted"),
-                    Text("${state.settings.brokerHost}"),
-                    Text("Topic persisted"),
-                    Text("${state.settings.commandTopic}"),
-                  ]
-                );
+          BlocConsumer<AppSettingsBloc, blocStates.AppSettingsState>(
+            buildWhen: (prev, curr) => prev != curr && curr is blocStates.AppSettingsInitialized,
+            builder: (context, state) {
+              if(!(state is blocStates.AppSettingsInitialized)) {
+                return Text("Loading...");
+              }
+
+              return _buildDebugOutput(state.settings);
             },
             listenWhen: (prev, curr) => prev != curr && curr is blocStates.AppSettingsInitialized,
             listener: (context, state) {
               if(state is blocStates.AppSettingsInitialized) {
-                _urlController.text = state.settings.brokerHost ?? '';
-                _urlController.selection = TextSelection.fromPosition(
-                  TextPosition(offset: _urlController.text.length)
-                );
+                _setControllerValue(_urlController, state.settings.brokerHost);
+                _setControllerValue(_topicController, state.settings.commandTopic);
+                _setControllerValue(_passwordController, state.settings.brokerPassword);
+                _setControllerValue(_usernameController, state.settings.brokerUsername);
               }
-            })
-        ),
-      ]
+            }
+          )
+        ]
+      ),
     )
   )
   );
 
-  Widget _buildUrlInput() {
-    return TextField(
-      decoration: InputDecoration(
-          icon: Icon(Icons.auto_awesome), 
-          hintText: 'https://', 
-          labelText: 'Broker Url'),
-      onChanged: (change) {
-        final bloc = _appSettingsBloc; // BlocProvider.of<AppSettingsBloc>(context);
-        bloc.add(new blocEvents.AppSettingsUpdate(brokerHost: change));
-      },
-      controller: _urlController,
+  Widget _buildUrlInput() => _buildTextInput(Icons.auto_awesome, 'Broker', _urlController, _handleUrlInputChange);
+  Widget _buildTopicInput() => _buildTextInput(Icons.person, 'Topic', _topicController, _handleTopicInputChange);
+  Widget _buildUsernameInput() => _buildTextInput(Icons.person, 'Username', _usernameController, _handleUsernameInputChange);
+  Widget _buildPasswordInput() => _buildTextInput(Icons.vpn_key_rounded, 'Password', _passwordController, _handlePasswordInputChange, isSecret: true);
+
+  void _handleUsernameInputChange(String username) =>_appSettingsBloc.add(new blocEvents.AppSettingsUpdate(brokerUsername: username));
+  void _handlePasswordInputChange(String password) =>_appSettingsBloc.add(new blocEvents.AppSettingsUpdate(brokerPassword: password));
+  void _handleTopicInputChange(String topic) =>_appSettingsBloc.add(new blocEvents.AppSettingsUpdate(commandTopic: topic));
+  void _handleUrlInputChange(String url) => _appSettingsBloc.add(new blocEvents.AppSettingsUpdate(brokerHost: url));
+
+  Widget _buildTextInput(
+    IconData icon, 
+    String label,
+    TextEditingController controller,
+    void Function(String value) onChange,
+    { isSecret: false }
+  ) => TextField(
+    obscureText: isSecret,
+    decoration: InputDecoration(
+      icon: Icon(icon),
+      hintText: label,
+      labelText: label
+    ),
+    controller: controller,
+    onChanged: onChange,
+  );
+
+  Widget _buildDebugOutput(MqttSettings settings) {
+    Widget _buildDebugRow (String label, String? Function(MqttSettings) valueSelector) {
+      return Column(
+        children: [
+          Text(
+            label,
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          Text("${valueSelector(settings)}"),
+        ]);
+    }
+
+    return Column(
+      children: [
+        Text("Persisted Settings:", style: TextStyle(fontWeight: FontWeight.bold)),
+        _buildDebugRow("Url", (s) => s.brokerHost),
+        _buildDebugRow("Topic",  (s) => s.commandTopic),
+        _buildDebugRow("Username", (s) => s.brokerUsername),
+        _buildDebugRow("Password", (s) => s.brokerPassword),
+      ]
     );
   }
-
-  Widget _buildTopicInput() {
-    return TextField(
-        decoration: InputDecoration(
-            icon: Icon(Icons.auto_awesome), hintText: 'Mqtt Topic', labelText: 'Topic'),
-        onChanged:(change) {
-          final bloc = _appSettingsBloc; //BlocProvider.of<AppSettingsBloc>(context);
-          bloc.add(new blocEvents.AppSettingsUpdate(commandTopic: change));
-        },
-        controller: _appSettingsBloc.topicTextEditingController);
+  
+  // Modifying the controller, also moves the cursor the the left or right, depending on platform
+  // https://github.com/flutter/flutter/issues/22171
+  void _setControllerValue(TextEditingController controller, String? value) {
+    if(value == null)
+      return;
+    
+    controller.text = value;
+    controller.selection = TextSelection.fromPosition(
+      TextPosition(offset: controller.text.length)
+    );
   }
 
   @override
   void dispose() {
-    _appSettingsBloc.dispose();    
     super.dispose();
+
+    _appSettingsBloc.dispose();    
+    _urlController.dispose();
+    _topicController.dispose();
+    _usernameController.dispose();
+    _passwordController.dispose();
   }
 }
