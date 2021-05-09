@@ -24,7 +24,7 @@ Future<GetIt> setupIocContainerAsync() async {
   // Register widgets
   container.registerLazySingleton(() => MyApp());
   container.registerFactory<MoorDbViewer>(() => MoorDbViewer(container.get<ApplicationDb>()));
-  container.registerFactory<AppSettings>(() => AppSettings(container.get<AppSettingsBloc>()));
+  container.registerFactory<AppSettings>(() => AppSettings());
   container.registerFactory<MqttInput>(
       () => MqttInput(container.get<IUnitOfWork>(), container.get<AppSettingsBloc>()));
 
@@ -77,8 +77,10 @@ class MyHomePage extends StatefulWidget {
   MyHomePage({required this.title});
 
   @override
-  _MyHomePageState createState() => _MyHomePageState(GetIt.instance.get<MoorDbViewer>(),
-      GetIt.instance.get<MqttInput>(), GetIt.instance.get<AppSettings>());
+  _MyHomePageState createState() => _MyHomePageState(
+    GetIt.instance.get<MoorDbViewer>(),
+    GetIt.instance.get<MqttInput>(),
+    GetIt.instance.get<AppSettings>());
 }
 
 class _MyHomePageState extends State<MyHomePage> {
@@ -100,6 +102,7 @@ class _MyHomePageState extends State<MyHomePage> {
         appBar: AppBar(
           // Here we take the value from the MyHomePage object that was created by
           // the App.build method, and use it to set our appbar title.
+
           title: Text(widget.title),
           actions: [
             IconButton(

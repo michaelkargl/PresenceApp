@@ -5,108 +5,85 @@ import 'package:hello_mqtt/IDisposable.dart';
 import 'package:hello_mqtt/dataaccess/ApplicationDb.dart';
 import 'package:hello_mqtt/dataaccess/UnitOfWork.dart';
 import 'package:moor/moor.dart';
-import 'package:rxdart/rxdart.dart';
+import 'package:hello_mqtt/settings/AppSettingsStates.dart' as states;
+import 'AppSettingsEvents.dart' as events;
 
 abstract class IAppSettingsBloc implements IDisposable {
   TextEditingController get topicTextEditingController;
-
-  Stream<String> get urlInputStream;
-
-  Sink<String> get topicSink;
-  Sink<String> get urlSink;
-
-  Future<void> fetchSettingsAsync();
 }
 
-// TODO #17: Replaced during issue 'Reimplement existing BLoCs using Events'
-late final defaultMqttSetting = MqttSettings(id: 0, brokerPort: 1883);
-
-class AppSettingsBloc extends Cubit<MqttSettings> implements IAppSettingsBloc {
+class AppSettingsBloc extends Bloc<events.AppSettingsEvent, states.AppSettingsState> 
+                      implements IAppSettingsBloc {
   final IUnitOfWork _unitOfWork;
-  final List<StreamSubscription<dynamic>> _subscriptions = [];
+  
+  // TODO: Custom TextEditingController
+  // https://github.com/flutter/flutter/issues/22171
+  // https://stackoverflow.com/questions/56851701/how-to-set-cursor-position-at-the-end-of-the-value-in-flutter-in-textfield
   final TextEditingController _topicTextEditingController = new TextEditingController(text: "bla");
 
-  AppSettingsBloc(this._unitOfWork) : super(defaultMqttSetting) {
-    print("Instantiating new AppSettingsBloc instance");
-
-    final mqttSettings$ = super.stream.distinct();
-    final mqttSettingsId$ = mqttSettings$
-        .where((s) => !s.id.isNaN)
-        .map((s) => s.id)
-        .distinct()
-        .doOnData((id) => print("Received mqttSettingsId: $id"));
-
-    // combineLatest starts emitting once all elements have emitted at least once
-    // ignore: cancel_subscriptions
-    final updateSubscription = CombineLatestStream.combine3(
-      urlInputStream.startWith('').distinct(),
-      _topicInputStream.startWith('').distinct(),
-      mqttSettingsId$,
-      (urlInput, topicInput, entityId) => [urlInput, topicInput, entityId]
-    ).listen((tuple) {
-      // TODO #16: Evaluate Tuples
-      print('AppSettingsBloc: updateSubscription triggered...');
-      _handleUpdateSettingsSubscriptionAsync(
-        id: tuple[2] as int,
-        url: tuple[0] as String,
-        topic: tuple[1] as String);
-    });
-
-    _subscriptions.addAll([updateSubscription]);
+  AppSettingsBloc(this._unitOfWork): super(states.AppSettingsFloating()) {
+    add(new events.AppSettingsLoading());
   }
 
   // controllers
   TextEditingController get topicTextEditingController => _topicTextEditingController;
-  StreamController<String> _topicController = StreamController.broadcast(); // ignore: close_sinks
-  StreamController<String> urlController = StreamController.broadcast(); // ignore: close_sinks
-
-  // public streams
-  Stream<String> get urlInputStream => urlController.stream.asBroadcastStream().doOnData(
-      (data) => print("[OnData] Url input stream: $data"));
-  Stream<String> get _topicInputStream => _topicController.stream.asBroadcastStream().doOnData(
-      (data) => print("[OnData] Topic input stream: $data"));
-
-  // public sinks
-  Sink<String> get topicSink => _topicController.sink;
-  Sink<String> get urlSink => urlController.sink;
-
-  /// Lists all sinks to be disposed with this object instance
-  List<Sink<dynamic>> get _disposableSinks => [topicSink, urlSink];
 
   @override
-  Future<void> fetchSettingsAsync() async {
-    final settings = await _unitOfWork.mqttRepository.watch().first;
+  Stream<states.AppSettingsState> mapEventToState(events.AppSettingsEvent event) async* {
+    print("Received event: ${event.runtimeType}");
+    if(event is events.AppSettingsLoading) {
+      yield* _handleLoadingEvent(event);
 
-    print("Emitting settings with id ${settings.id}");
-    emit(settings);
+    } else if (event is events.AppSettingsLoadSuccessful) {
+      yield* _handleLoadSuccessful(event);
+
+    } if(state is states.AppSettingsInitialized && event is events.AppSettingsUpdate) {
+      yield* _handleUpdateEvent(state as states.AppSettingsInitialized, event);
+
+    } if(event is events.AppSettingsUpdateSuccessful) {
+      add(new events.AppSettingsLoading());
+    }
   }
 
-  void _handleUpdateSettingsSubscriptionAsync({required int id, String? topic, String? url}) async {
+  Stream<states.AppSettingsState> _handleLoadingEvent(events.AppSettingsLoading event) async* {
+    try {
+      var settings = await _unitOfWork.mqttRepository.watch().first;
+      add(new events.AppSettingsLoadSuccessful(settings));
+    } catch(err) {
+      // TODO: Pass in error
+      print("Error received: $err");
+      yield new states.AppSettingsError(err.toString());
+    }
+  }
+
+  Stream<states.AppSettingsState> _handleLoadSuccessful(events.AppSettingsLoadSuccessful event) async* {
+    if (event.settings.commandTopic != null) {
+      final topic = event.settings.commandTopic!;
+      _topicTextEditingController.text = topic;
+      _topicTextEditingController.selection = TextSelection.fromPosition(TextPosition(offset: topic.length));
+    }
+
+    yield new states.AppSettingsInitialized(event.settings);
+  }
+
+  Stream<states.AppSettingsState> _handleUpdateEvent(
+    states.AppSettingsInitialized state,
+    events.AppSettingsUpdate event
+  ) async* {
+    final topic = event.commandTopic;
+    final url = event.brokerHost;
+
     var companion = new MqttSettingsEntityCompanion(
-        commandTopic: topic != null ? Value(topic) : Value.absent(),
-        brokerHost: url != null ? Value(url) : Value.absent());
+      commandTopic: topic != null ? Value(topic) : Value.absent(),
+      brokerHost: url != null ? Value(url) : Value.absent()
+    );
 
-    _updateSettingsByCompanionAsync(id, companion);
+    await _unitOfWork.mqttRepository.update(state.settings.id, companion);
+    add(new events.AppSettingsUpdateSuccessful());
   }
-
-  void _updateSettingsByCompanionAsync(int id, MqttSettingsEntityCompanion updateCompanion) async {
-    print("AppSettingsBloc: Updating settings...");
-    await _unitOfWork.mqttRepository.update(id, updateCompanion);
-
-    var updatedEntity = await _unitOfWork.mqttRepository.watch().first;
-    emit(updatedEntity);
-  }
-
+  
   @override
   void dispose() {
-    _subscriptions.forEach((subscription) {
-      subscription.cancel();
-    });
-
-    _disposableSinks.forEach((sink) {
-      sink.close();
-    });
-
-    super.close();
+    close();
   }
 }
