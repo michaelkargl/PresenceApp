@@ -12,10 +12,7 @@ class AppSettingsBloc extends Bloc<events.AppSettingsEvent, states.AppSettingsSt
                       implements IDisposable {
   final IUnitOfWork _unitOfWork;
   
-  AppSettingsBloc(this._unitOfWork): super(states.AppSettingsFloating()) {
-    // TODO: Is triggering a BloC chain in constructor wise?
-    add(new events.AppSettingsLoading());
-  }
+  AppSettingsBloc(this._unitOfWork): super(states.AppSettingsFloating());
   
   @override
   Stream<states.AppSettingsState> mapEventToState(events.AppSettingsEvent event) async* {

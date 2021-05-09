@@ -27,45 +27,47 @@ class AppSettingsState extends State<AppSettings> implements IDisposable {
 
   @override
   void initState() {
+    _appSettingsBloc.add(new blocEvents.AppSettingsLoading());
+    
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-  appBar: AppBar(),
-  body: BlocProvider.value(
-    value: _appSettingsBloc,
-    child: Center(
-      child: Column(
-        children: [
-          _buildUrlInput(),
-          _buildTopicInput(),
-          _buildUsernameInput(),
-          _buildPasswordInput(),
+    appBar: AppBar(),
+    body: BlocProvider.value(
+      value: _appSettingsBloc,
+      child: Center(
+        child: Column(
+          children: [
+            _buildUrlInput(),
+            _buildTopicInput(),
+            _buildUsernameInput(),
+            _buildPasswordInput(),
 
-          BlocConsumer<AppSettingsBloc, blocStates.AppSettingsState>(
-            buildWhen: (prev, curr) => prev != curr && curr is blocStates.AppSettingsInitialized,
-            builder: (context, state) {
-              if(!(state is blocStates.AppSettingsInitialized)) {
-                return Text("Loading...");
-              }
+            BlocConsumer<AppSettingsBloc, blocStates.AppSettingsState>(
+              buildWhen: (prev, curr) => prev != curr && curr is blocStates.AppSettingsInitialized,
+              builder: (context, state) {
+                if(!(state is blocStates.AppSettingsInitialized)) {
+                  return Text("Loading...");
+                }
 
-              return _buildDebugOutput(state.settings);
-            },
-            listenWhen: (prev, curr) => prev != curr && curr is blocStates.AppSettingsInitialized,
-            listener: (context, state) {
-              if(state is blocStates.AppSettingsInitialized) {
-                _setControllerValue(_urlController, state.settings.brokerHost);
-                _setControllerValue(_topicController, state.settings.commandTopic);
-                _setControllerValue(_passwordController, state.settings.brokerPassword);
-                _setControllerValue(_usernameController, state.settings.brokerUsername);
+                return _buildDebugOutput(state.settings);
+              },
+              listenWhen: (prev, curr) => prev != curr && curr is blocStates.AppSettingsInitialized,
+              listener: (context, state) {
+                if(state is blocStates.AppSettingsInitialized) {
+                  _setControllerValue(_urlController, state.settings.brokerHost);
+                  _setControllerValue(_topicController, state.settings.commandTopic);
+                  _setControllerValue(_passwordController, state.settings.brokerPassword);
+                  _setControllerValue(_usernameController, state.settings.brokerUsername);
+                }
               }
-            }
-          )
-        ]
-      ),
+            )
+          ]
+        ),
+      )
     )
-  )
   );
 
   Widget _buildUrlInput() => _buildTextInput(Icons.auto_awesome, 'Broker', _urlController, _handleUrlInputChange);
