@@ -1,5 +1,6 @@
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 
 class DisplayScreen extends StatefulWidget {
   
@@ -10,5 +11,8 @@ class DisplayScreen extends StatefulWidget {
 class _State extends State<DisplayScreen> {
   
   @override
-  Widget build(BuildContext context) => Text("Canvas Screen");
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(),
+    body: Text("Canvas Screen"),
+  );
 }
