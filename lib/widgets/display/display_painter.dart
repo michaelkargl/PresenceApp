@@ -3,7 +3,16 @@ import 'dart:math';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-class DisplayPainter extends CustomPainter {
+abstract class IDisplayPainter {
+  void queueSquare({
+      required Offset position, 
+      required Size size, 
+      bool notifyListeners
+  });
+}
+class DisplayPainter extends CustomPainter with ChangeNotifier implements IDisplayPainter{
+  final List<Rect> _rectangles = [];
+  bool _backdropDrawn = false;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -13,19 +22,24 @@ class DisplayPainter extends CustomPainter {
       ..style = PaintingStyle.fill
       ..strokeWidth = 2.0
       ..color = Color.fromRGBO(128, 0, 128, 100)
-      ..isAntiAlias = true;
+      ..isAntiAlias = false;
 
-      for(int i = 1000; i >= 0; i--) {
-        paint.color = _getRandomColor();
-        _drawRandomSquare(canvas, size, paint);
+      if(!_backdropDrawn) {
+        _queueBackdropSquares(500, size);
+        _backdropDrawn = true;
       }
+
+      _rectangles.forEach((rectangle) => canvas.drawRect(
+        rectangle, 
+        paint..color = _getRandomColor()
+      ));
 
       canvas.save();
       canvas.restore();
     }
   
     @override
-    bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+    bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 
     Color _getRandomColor() {
       int randomRGBValue() => Random().nextInt(255);
@@ -37,30 +51,40 @@ class DisplayPainter extends CustomPainter {
       );
     }
 
-    void _drawRandomSquare(Canvas canvas, Size size, Paint paint) {
-      final x = Random().nextInt(size.width.truncate());
-      final y = Random().nextInt(size.height.truncate());
-      final a = Random().nextInt((size.shortestSide / 5).truncate());
+    void _queueBackdropSquares(int count, Size screenSize) {
+      List.generate(count, (index) => index)
+          .forEach((i) => _queueRandomSquare(screenSize, notifyListeners: false));
+
+      notifyListeners();
+    }
+
+    void _queueRandomSquare(Size screenSize, {bool notifyListeners = true}) {
+      final x = Random().nextInt(screenSize.width.truncate());
+      final y = Random().nextInt(screenSize.height.truncate());
+      final a = Random().nextInt((screenSize.shortestSide / 5).truncate());
             
-      _drawSquare(
-        canvas: canvas, 
+      queueSquare(
         position: Offset(x.toDouble(), y.toDouble()),
         size: Size.square(a.toDouble()),
-        paint: paint
+        notifyListeners: notifyListeners
       );
     }
 
-    void _drawSquare({
-      required Canvas canvas, 
+    Rect _buildSquare({ required Offset position, required Size size }) => Rect.fromPoints(
+      size.topLeft(position),
+      size.bottomRight(position)
+    );
+
+    void queueSquare({
       required Offset position, 
-      required Size size, 
-      required Paint paint
+      required Size size,
+      bool notifyListeners = true
     }) {
-      final rect = Rect.fromPoints(
-        size.topLeft(position),
-        size.bottomRight(position)
-      );
-      
-      canvas.drawRect(rect, paint);
+      final rect = _buildSquare(position: position, size: size);
+
+      _rectangles.add(rect);
+      if (notifyListeners) {
+        this.notifyListeners();
+      }
     }
 }

@@ -1,4 +1,4 @@
-
+import 'dart:developer' as developer;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:hello_mqtt/widgets/display/display_painter.dart';
@@ -10,15 +10,25 @@ class DisplayScreen extends StatefulWidget {
 }
 
 class _State extends State<DisplayScreen> {
-  
+  final IDisplayPainter _painter = DisplayPainter();
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(),
-    body: LayoutBuilder(
-      builder: (context, constraints) => Container(
-        width: constraints.maxWidth,
-        height: constraints.maxHeight,
-        child: CustomPaint(painter: DisplayPainter()),
+    body: GestureDetector(
+      onTapDown: (details) {
+        developer.log('Tapped local: ${details.localPosition}', name: 'DisplayScreen.build');
+        developer.log('Tapped global: ${details.globalPosition}', name: 'DisplayScreen.build');
+        _painter.queueSquare(
+          position: details.localPosition, size: Size.square(100)
+        );
+      },
+      child: LayoutBuilder(
+        builder: (context, constraints) => Container(
+          width: constraints.maxWidth,
+          height: constraints.maxHeight,
+          child: CustomPaint(painter: _painter as DisplayPainter),
+        )
       )
     )
   );
