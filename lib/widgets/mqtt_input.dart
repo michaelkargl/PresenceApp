@@ -6,7 +6,6 @@ import 'package:hello_mqtt/MqttMessageRequest.dart';
 import 'package:hello_mqtt/MqttMessagingBloc.dart';
 import 'package:hello_mqtt/dataaccess/UnitOfWork.dart';
 import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
-import 'package:hello_mqtt/widgets/screens/app_settings.dart';
 
 class MqttInput extends StatefulWidget {
   final IUnitOfWork _unitOfWork;
