@@ -1,18 +1,17 @@
 import 'dart:developer' as developer;
 import 'dart:math';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'dart:ui';
+import 'package:flutter/widgets.dart';
+import 'package:hello_mqtt/widgets/display/canvas_rectangle.dart';
 
-abstract class IDisplayPainter {
-  void queueSquare({
-      required Offset position, 
-      required Size size, 
-      bool notifyListeners
-  });
+import 'canvas_element.dart';
+
+abstract class IPainter {
+  void queueCanvasElement(ICanvasElement element, { bool notifyListeners = true });
 }
-class DisplayPainter extends CustomPainter with ChangeNotifier implements IDisplayPainter{
-  final List<Rect> _rectangles = [];
-  bool _backdropDrawn = false;
+
+class DisplayPainter extends CustomPainter with ChangeNotifier implements IPainter {
+  final List<ICanvasElement> _elements = [];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -24,18 +23,14 @@ class DisplayPainter extends CustomPainter with ChangeNotifier implements IDispl
       ..color = Color.fromRGBO(128, 0, 128, 100)
       ..isAntiAlias = false;
 
-      if(!_backdropDrawn) {
-        _queueBackdropSquares(500, size);
-        _backdropDrawn = true;
+      if(_elements.isEmpty) {
+        _queueBackdrop(1000, size);
       }
-
-      _rectangles.forEach((rectangle) => canvas.drawRect(
-        rectangle, 
-        paint..color = _getRandomColor()
-      ));
-
-      canvas.save();
-      canvas.restore();
+      
+      _elements.forEach((element) {
+        paint..color = element.color;
+        _paintElement(canvas, element, paint);
+      });
     }
   
     @override
@@ -51,7 +46,7 @@ class DisplayPainter extends CustomPainter with ChangeNotifier implements IDispl
       );
     }
 
-    void _queueBackdropSquares(int count, Size screenSize) {
+    void _queueBackdrop(int count, Size screenSize) {
       List.generate(count, (index) => index)
           .forEach((i) => _queueRandomSquare(screenSize, notifyListeners: false));
 
@@ -62,27 +57,21 @@ class DisplayPainter extends CustomPainter with ChangeNotifier implements IDispl
       final x = Random().nextInt(screenSize.width.truncate());
       final y = Random().nextInt(screenSize.height.truncate());
       final a = Random().nextInt((screenSize.shortestSide / 5).truncate());
-            
-      queueSquare(
-        position: Offset(x.toDouble(), y.toDouble()),
-        size: Size.square(a.toDouble()),
+      final color = _getRandomColor();
+          
+      queueCanvasElement(
+        CanvasRectangle(color, Offset(x.toDouble(), y.toDouble()), Size.square(a.toDouble())),
         notifyListeners: notifyListeners
-      );
+       );
     }
 
-    Rect _buildSquare({ required Offset position, required Size size }) => Rect.fromPoints(
-      size.topLeft(position),
-      size.bottomRight(position)
-    );
+    void _paintElement(Canvas canvas, ICanvasElement element, Paint paint) {
+      element.paint(canvas, paint);
+    }
 
-    void queueSquare({
-      required Offset position, 
-      required Size size,
-      bool notifyListeners = true
-    }) {
-      final rect = _buildSquare(position: position, size: size);
-
-      _rectangles.add(rect);
+    void queueCanvasElement(ICanvasElement element, { bool notifyListeners = true }) {
+      _elements.add(element);
+      
       if (notifyListeners) {
         this.notifyListeners();
       }
