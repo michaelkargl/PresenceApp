@@ -28,7 +28,9 @@ class DisplayPainter extends CustomPainter with ChangeNotifier implements IPaint
       }
       
       _elements.forEach((element) {
-        paint..color = element.color;
+        if(element.color != null) {
+          paint..color = element.color!;
+        }
         _paintElement(canvas, element, paint);
       });
     }
