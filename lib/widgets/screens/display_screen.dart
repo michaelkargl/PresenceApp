@@ -1,6 +1,7 @@
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:hello_mqtt/widgets/display/display_painter.dart';
 
 class DisplayScreen extends StatefulWidget {
   
@@ -13,6 +14,12 @@ class _State extends State<DisplayScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(),
-    body: Text("Canvas Screen"),
+    body: LayoutBuilder(
+      builder: (context, constraints) => Container(
+        width: constraints.maxWidth,
+        height: constraints.maxHeight,
+        child: CustomPaint(painter: DisplayPainter()),
+      )
+    )
   );
 }
