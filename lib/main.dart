@@ -8,6 +8,7 @@ import 'package:moor_db_viewer/moor_db_viewer.dart';
 import 'dataaccess/ApplicationDb.dart';
 import 'widgets/app.dart';
 import 'widgets/mqtt_input.dart';
+import 'widgets/screens/display_screen.dart';
 
 Future<void> setupIocContainerAsync() async {
   var container = GetIt.instance;
@@ -23,10 +24,13 @@ Future<void> setupIocContainerAsync() async {
 
   // Register widgets
   container.registerLazySingleton(() => App());
-  container.registerFactory<MoorDbViewer>(() => MoorDbViewer(container.get<ApplicationDb>()));
-  container.registerFactory<AppSettings>(() => AppSettings());
   container.registerFactory<MqttInput>(
       () => MqttInput(container.get<IUnitOfWork>(), container.get<AppSettingsBloc>()));
+
+  // Register screens
+  container.registerFactory<AppSettings>(() => AppSettings());
+  container.registerFactory<MoorDbViewer>(() => MoorDbViewer(container.get<ApplicationDb>()));
+  container.registerFactory(() => new DisplayScreen());
 }
 
 Future<App> configureApplication() async {
