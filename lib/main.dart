@@ -11,6 +11,7 @@ import 'widgets/app.dart';
 import 'widgets/mqtt_input.dart';
 import 'widgets/screens/display/display_canvas.dart';
 import 'widgets/screens/display/display_screen.dart';
+import 'widgets/screens/display/display_canvas_bloc.dart';
 
 Future<void> setupIocContainerAsync() async {
   var container = GetIt.instance;

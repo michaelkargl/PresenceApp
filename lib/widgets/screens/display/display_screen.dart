@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_screen_bloc.dart';
+import 'package:hello_mqtt/widgets/screens/display/display_canvas_bloc.dart';
 
 import 'display_canvas.dart';
 
