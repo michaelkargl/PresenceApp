@@ -22,7 +22,7 @@ class _State extends State<DisplayScreen> {
         developer.log('Tapped local: ${details.localPosition}', name: 'DisplayScreen.build');
         developer.log('Tapped global: ${details.globalPosition}', name: 'DisplayScreen.build');
         _painter.queueCanvasElement(CanvasRectangle(Colors.black, details.localPosition, Size.square(50)));
-        _painter.queueCanvasElement(CanvasText("X", details.localPosition, color: Colors.white, textScale: 3));
+        _painter.queueCanvasElement(CanvasText("🍄", details.localPosition, color: Colors.white, textScale: 3));
       },
       child: LayoutBuilder(
         builder: (context, constraints) => Container(
