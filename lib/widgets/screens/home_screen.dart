@@ -5,7 +5,7 @@ import 'package:moor_db_viewer/moor_db_viewer.dart';
 import 'package:flutter/widgets.dart';
 import '../mqtt_input.dart';
 import 'app_settings.dart';
-import 'display_screen.dart';
+import 'display/display_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final String title;
