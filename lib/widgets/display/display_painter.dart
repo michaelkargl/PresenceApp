@@ -11,7 +11,10 @@ abstract class IPainter {
 }
 
 class DisplayPainter extends CustomPainter with ChangeNotifier implements IPainter {
-  final List<ICanvasElement> _elements = [];
+  final List<ICanvasElement> _elements;
+
+  DisplayPainter() : this.withElements([]);
+  DisplayPainter.withElements(this._elements);
 
   @override
   void paint(Canvas canvas, Size size) {
