@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_screen_bloc.dart';
 
-import 'DisplayCanvas.dart';
+import 'display_canvas.dart';
 
 class DisplayScreen extends StatefulWidget {
   
