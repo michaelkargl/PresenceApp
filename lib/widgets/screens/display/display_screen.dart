@@ -24,6 +24,12 @@ class _State extends State<DisplayScreen> {
   _State(this._displayCanvasBloc, this._displayScreenBloc);
 
   @override
+  void initState() {
+    _displayScreenBloc.drawBackgroundSink.add(null);
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
     appBar: AppBar(),
