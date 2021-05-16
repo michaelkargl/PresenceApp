@@ -10,17 +10,22 @@ abstract class IDisplayCanvasBloc implements ChangeNotifier, IDisposable {
 
   Stream<TapDownDetails> get tapDownDetails$;
   Sink<TapDownDetails> get tapDownDetailsSink;
+
+  Sink<Size> get canvasSize;
+  Stream<Size> get canvasSize$;
 }
 
 
 class DisplayCanvasBloc with ChangeNotifier implements IDisplayCanvasBloc {
   final StreamController<ICanvasElement> _elementsController = StreamController.broadcast(); // ignore: close_sinks
   final StreamController<TapDownDetails> _tapDownDetailsController = StreamController.broadcast();  // ignore: close_sinks
+  final StreamController<Size> _canvasSizeController = StreamController.broadcast(); // ignore: close_sinks
 
   final List<StreamSubscription> _subscriptions = [];
   List<StreamController> get _disposableControllers => [
     _elementsController,
-    _tapDownDetailsController
+    _tapDownDetailsController,
+    _canvasSizeController
   ];
 
   @override Stream<ICanvasElement> get elements$ => _elementsController.stream;
@@ -28,6 +33,9 @@ class DisplayCanvasBloc with ChangeNotifier implements IDisplayCanvasBloc {
   
   @override Stream<TapDownDetails> get tapDownDetails$ => _tapDownDetailsController.stream;
   @override Sink<TapDownDetails> get tapDownDetailsSink => _tapDownDetailsController.sink;
+
+  @override Sink<Size> get canvasSize => _canvasSizeController.sink;
+  @override Stream<Size> get canvasSize$ => _canvasSizeController.stream;
 
   @override
   void dispose() {

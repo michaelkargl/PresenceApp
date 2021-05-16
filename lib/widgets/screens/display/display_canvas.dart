@@ -32,11 +32,15 @@ class DisplayCanvas extends StatelessWidget implements IDisposable {
         _displayCanvasBloc.tapDownDetailsSink.add(details);
       },
       child: LayoutBuilder(
-        builder: (context, constraints) => Container(
-          width: constraints.maxWidth,
-          height: constraints.maxHeight,
-          child: CustomPaint(painter: _painter as DisplayPainter),
-        )
+        builder: (context, constraints) {
+          final canvasSize = Size(constraints.maxWidth, constraints.maxHeight);
+          _displayCanvasBloc.canvasSize.add(canvasSize);
+          
+          return Container(
+            width: canvasSize.width,
+            height: canvasSize.height,
+            child: CustomPaint(painter: _painter as DisplayPainter));
+        }
       )
     );
 
