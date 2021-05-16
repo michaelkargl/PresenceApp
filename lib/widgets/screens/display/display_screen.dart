@@ -1,27 +1,27 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_screen_bloc.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_canvas_bloc.dart';
 
 import 'display_canvas.dart';
 
 class DisplayScreen extends StatefulWidget {
+  late final IDisplayScreenBloc _displayScreenBloc; // ignore: unused_field
+  late final IDisplayCanvasBloc _displayCanvasBloc;
   
+  DisplayScreen(this._displayCanvasBloc, this._displayScreenBloc);
+
   @override
-  State<StatefulWidget> createState() => _State.fromContainer();
+  State<StatefulWidget> createState() => _State(
+    _displayCanvasBloc, _displayScreenBloc
+  );
 }
 
 class _State extends State<DisplayScreen> {
   late final IDisplayScreenBloc _displayScreenBloc; // ignore: unused_field
   late final IDisplayCanvasBloc _displayCanvasBloc;
 
-  _State(this._displayCanvasBloc) {
-    this._displayScreenBloc = DisplayScreenBloc(_displayCanvasBloc);
-  }
-  _State.fromContainer() : this(
-    GetIt.instance.get<IDisplayCanvasBloc>()
-  );
+  _State(this._displayCanvasBloc, this._displayScreenBloc);
 
   @override
   Widget build(BuildContext context) {

@@ -12,6 +12,7 @@ import 'widgets/mqtt_input.dart';
 import 'widgets/screens/display/display_canvas.dart';
 import 'widgets/screens/display/display_screen.dart';
 import 'widgets/screens/display/display_canvas_bloc.dart';
+import 'widgets/screens/display/display_screen_bloc.dart';
 
 Future<void> setupIocContainerAsync() async {
   var container = GetIt.instance;
@@ -28,16 +29,20 @@ Future<void> setupIocContainerAsync() async {
 
   // Register widgets
   container.registerLazySingleton(() => App());
-  container.registerFactory<MqttInput>(
-      () => MqttInput(container.get<IUnitOfWork>(), container.get<AppSettingsBloc>()));
   container.registerFactory(() => DisplayCanvas(container.get<IDisplayCanvasBloc>()));
+  container.registerFactory<MqttInput>(() => MqttInput(
+    container.get<IUnitOfWork>(), 
+    container.get<AppSettingsBloc>()
+  ));
 
   // Register screens
   container.registerFactory<AppSettings>(() => AppSettings());
   container.registerFactory<MoorDbViewer>(() => MoorDbViewer(container.get<ApplicationDb>()));
-  container.registerFactory(() => new DisplayScreen());
-
-  // Register view models
+  container.registerFactory<DisplayScreen>(() {
+    final canvasBloc = GetIt.instance.get<IDisplayCanvasBloc>();
+    final displayScreenBloc = DisplayScreenBloc(canvasBloc);
+    return DisplayScreen(canvasBloc, displayScreenBloc);
+  });
 }
 
 Future<App> configureApplication() async {

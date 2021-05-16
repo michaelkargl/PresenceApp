@@ -12,19 +12,23 @@ class DisplayCanvas extends StatelessWidget implements IDisposable {
   final List<StreamSubscription> _subscriptions = [];
 
   DisplayCanvas(this._displayCanvasBloc) {
-    final elementsSubscription = _displayCanvasBloc.elements$.listen((element) { 
-      print("Element received: $element");
+    final elementsSubscription = _displayCanvasBloc.elements$
+    .distinct()
+    .listen((element) { 
+      developer.log("Element received: $element");
       _painter.queueCanvasElement(element);
     });
 
     _subscriptions.add(elementsSubscription);
   }
 
+  String get className => runtimeType.toString();
+
   @override
   Widget build(BuildContext context) => GestureDetector(
       onTapDown: (details) {
-        developer.log('Tapped local: ${details.localPosition}', name: 'DisplayScreen.build');
-        developer.log('Tapped global: ${details.globalPosition}', name: 'DisplayScreen.build');
+        developer.log('Tapped local: ${details.localPosition}', name: className);
+        developer.log('Tapped global: ${details.globalPosition}', name: className);
         _displayCanvasBloc.tapDownDetailsSink.add(details);
       },
       child: LayoutBuilder(
