@@ -14,9 +14,9 @@ class DisplayCanvas extends StatelessWidget implements IDisposable {
   DisplayCanvas(this._displayCanvasBloc) {
     final elementsSubscription = _displayCanvasBloc.elements$
     .distinct()
-    .listen((element) { 
-      developer.log("Element received: $element");
-      _painter.queueCanvasElement(element);
+    .listen((elements) {
+      developer.log("Element received: $elements");
+      _painter.queueCanvasElements(elements);
     });
 
     _subscriptions.add(elementsSubscription);
@@ -35,7 +35,7 @@ class DisplayCanvas extends StatelessWidget implements IDisposable {
         builder: (context, constraints) {
           final canvasSize = Size(constraints.maxWidth, constraints.maxHeight);
           _displayCanvasBloc.canvasSize.add(canvasSize);
-          
+
           return Container(
             width: canvasSize.width,
             height: canvasSize.height,

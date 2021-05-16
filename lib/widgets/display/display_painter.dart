@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'canvas_element.dart';
 
 abstract class IPainter {
-  void queueCanvasElement(ICanvasElement element, { bool notifyListeners = true });
+  void queueCanvasElements(List<ICanvasElement> element);
 }
 
 class DisplayPainter extends CustomPainter with ChangeNotifier implements IPainter {
@@ -23,11 +23,6 @@ class DisplayPainter extends CustomPainter with ChangeNotifier implements IPaint
       ..color = Color.fromRGBO(128, 0, 128, 100)
       ..isAntiAlias = false;
 
-      // TODO: cleanup
-      // if(_elements.isEmpty) {
-      //   _queueBackdrop(1000, size);
-      // }
-      
       _elements.forEach((element) {
         if(element.color != null) {
           paint..color = element.color!;
@@ -43,11 +38,18 @@ class DisplayPainter extends CustomPainter with ChangeNotifier implements IPaint
       element.paint(canvas, paint);
     }
 
-    void queueCanvasElement(ICanvasElement element, { bool notifyListeners = true }) {
+    void _queueCanvasElement(ICanvasElement element, { bool notifyListeners = true }) {
       _elements.add(element);
       
       if (notifyListeners) {
         this.notifyListeners();
+      }
+    }
+
+    void queueCanvasElements(List<ICanvasElement> elements) {
+      for(int i = 0; i < elements.length; i++) {
+        final isLast = i == elements.length - 1;
+        _queueCanvasElement(elements[i], notifyListeners: isLast);
       }
     }
 }

@@ -30,7 +30,7 @@ class DisplayScreenBloc implements IDisplayScreenBloc, IDisposable {
       (Size size, _) => size
     ).listen((size) {
       developer.log("Drawing background with size: $size", name: className);
-      _queueBackdrop(1000, size);
+      _queueBackdrop(100, size);
     });
 
     _subscriptions.add(tapDownSubscription);
@@ -59,9 +59,10 @@ class DisplayScreenBloc implements IDisplayScreenBloc, IDisposable {
   }
 
   CanvasRectangle _createRandomRectangle(Size screenSize) {
+    final maxWidth = (screenSize.shortestSide / 10).truncate();
     final x = Random().nextInt(screenSize.width.truncate());
     final y = Random().nextInt(screenSize.height.truncate());
-    final a = Random().nextInt((screenSize.shortestSide / 5).truncate());
+    final a = Random().nextInt(maxWidth);
     final color = _getRandomColor();
     
     return CanvasRectangle(
@@ -71,25 +72,21 @@ class DisplayScreenBloc implements IDisplayScreenBloc, IDisposable {
     );
   }
 
-  void _queueCanvasElement(ICanvasElement element) => _displayCanvasBloc.elementsSink.add(
-    element
+  void _queueCanvasElements(List<ICanvasElement> elements) => _displayCanvasBloc.elementsSink.add(
+    elements
   );
 
-  void _queueBackdrop(int count, Size screenSize) {
-    final elements = List
-        .generate(count, (index) => index)
-        .map((_) => _createRandomRectangle(screenSize));
-    
-    elements.forEach(_queueCanvasElement);
-  }
+  void _queueBackdrop(int count, Size screenSize) => _queueCanvasElements(
+    List.generate(count, (index) => index)
+        .map((_) => _createRandomRectangle(screenSize))
+        .toList()
+  );
 
-  void _drawAtPosition(TapDownDetails details) {
-    final rectangle = CanvasRectangle(Colors.black, details.localPosition, Size.square(50));
-    final text = CanvasText("🍄", details.localPosition, color: Colors.white, textScale: 3);
-
-    _displayCanvasBloc.elementsSink.add(rectangle);
-    _displayCanvasBloc.elementsSink.add(text);
-  }
+  void _drawAtPosition(TapDownDetails details) => _queueCanvasElements([
+    CanvasRectangle(Colors.black, details.localPosition, Size.square(50)), 
+    CanvasText("🍄", details.localPosition, color: Colors.white, textScale: 3)
+  ]);
+  
 
   @override
   void dispose() {

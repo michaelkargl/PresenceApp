@@ -5,8 +5,8 @@ import 'package:hello_mqtt/IDisposable.dart';
 import 'package:hello_mqtt/widgets/display/canvas_element.dart';
 
 abstract class IDisplayCanvasBloc implements ChangeNotifier, IDisposable {
-  Stream<ICanvasElement> get elements$;
-  Sink<ICanvasElement> get elementsSink;
+  Stream<List<ICanvasElement>> get elements$;
+  Sink<List<ICanvasElement>> get elementsSink;
 
   Stream<TapDownDetails> get tapDownDetails$;
   Sink<TapDownDetails> get tapDownDetailsSink;
@@ -17,7 +17,7 @@ abstract class IDisplayCanvasBloc implements ChangeNotifier, IDisposable {
 
 
 class DisplayCanvasBloc with ChangeNotifier implements IDisplayCanvasBloc {
-  final StreamController<ICanvasElement> _elementsController = StreamController.broadcast(); // ignore: close_sinks
+  final StreamController<List<ICanvasElement>> _elementsController = StreamController.broadcast(); // ignore: close_sinks
   final StreamController<TapDownDetails> _tapDownDetailsController = StreamController.broadcast();  // ignore: close_sinks
   final StreamController<Size> _canvasSizeController = StreamController.broadcast(); // ignore: close_sinks
 
@@ -28,8 +28,8 @@ class DisplayCanvasBloc with ChangeNotifier implements IDisplayCanvasBloc {
     _canvasSizeController
   ];
 
-  @override Stream<ICanvasElement> get elements$ => _elementsController.stream;
-  @override Sink<ICanvasElement> get elementsSink => _elementsController.sink;
+  @override Stream<List<ICanvasElement>> get elements$ => _elementsController.stream;
+  @override Sink<List<ICanvasElement>> get elementsSink => _elementsController.sink;
   
   @override Stream<TapDownDetails> get tapDownDetails$ => _tapDownDetailsController.stream;
   @override Sink<TapDownDetails> get tapDownDetailsSink => _tapDownDetailsController.sink;
