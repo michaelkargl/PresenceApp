@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:hello_mqtt/IDisposable.dart';
 import 'package:hello_mqtt/widgets/display/canvas_element.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_canvas_bloc.dart';
 import 'package:rxdart/rxdart.dart';
@@ -13,17 +14,17 @@ abstract class IDisplayScreenBloc {
   Sink<void> get drawBackgroundSink;
 }
 
-class DisplayScreenBloc implements IDisplayScreenBloc {
+class DisplayScreenBloc implements IDisplayScreenBloc, IDisposable {
+  final List<StreamSubscription> _subscriptions = [];
   final IDisplayCanvasBloc _displayCanvasBloc;
-  final StreamController<void> _drawBackgroundController = StreamController();
+  final StreamController<void> _drawBackgroundController = StreamController(); // ignore: close_sinks
 
   DisplayScreenBloc(this._displayCanvasBloc) {
-    // TODO: dispose of susbcriptions and controllers
-    _displayCanvasBloc.tapDownDetails$
+    final tapDownSubscription = _displayCanvasBloc.tapDownDetails$
     .distinct()
     .listen(_drawAtPosition);
 
-    ZipStream.zip2(
+    final backdropSubscription = ZipStream.zip2(
       _displayCanvasBloc.canvasSize$, 
       _drawBackground$, 
       (Size size, _) => size
@@ -31,13 +32,19 @@ class DisplayScreenBloc implements IDisplayScreenBloc {
       developer.log("Drawing background with size: $size", name: className);
       _queueBackdrop(1000, size);
     });
-    
+
+    _subscriptions.add(tapDownSubscription);
+    _subscriptions.add(backdropSubscription);
   }
 
   String get className => runtimeType.toString();
 
   Sink<void> get drawBackgroundSink => _drawBackgroundController.sink;
   Stream get _drawBackground$ => _drawBackgroundController.stream;
+
+  List<StreamController> get _disposableControllers => [
+    _drawBackgroundController
+  ];
 
   Color _getRandomColor() {
     int randomRGBValue() => Random().nextInt(255);
@@ -68,15 +75,12 @@ class DisplayScreenBloc implements IDisplayScreenBloc {
     element
   );
 
-  void _queueRandomSquare(Size screenSize) {
-    final rectangle = _createRandomRectangle(screenSize);
-    _queueCanvasElement(rectangle);
-  }
-
   void _queueBackdrop(int count, Size screenSize) {
-    List.generate(count, (index) => index).forEach((_) =>
-      _queueRandomSquare(screenSize)
-    );
+    final elements = List
+        .generate(count, (index) => index)
+        .map((_) => _createRandomRectangle(screenSize));
+    
+    elements.forEach(_queueCanvasElement);
   }
 
   void _drawAtPosition(TapDownDetails details) {
@@ -85,5 +89,17 @@ class DisplayScreenBloc implements IDisplayScreenBloc {
 
     _displayCanvasBloc.elementsSink.add(rectangle);
     _displayCanvasBloc.elementsSink.add(text);
+  }
+
+  @override
+  void dispose() {
+    _subscriptions.forEach((s) => s.cancel());
+    _disposableControllers.forEach((c) { 
+      c.sink.close();
+      c.close();
+    });
+
+    _disposableControllers.clear();
+    _subscriptions.clear();
   }
 }
