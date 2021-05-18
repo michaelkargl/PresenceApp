@@ -1,4 +1,4 @@
-import 'package:hello_mqtt/dataaccess/ApplicationDb.dart';
+import 'package:hello_mqtt/dataaccess/application_db.dart';
 import 'package:moor/moor.dart';
 
 abstract class IMqttRepository {

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:hello_mqtt/IDisposable.dart';
+import 'package:hello_mqtt/disposable.i.dart';
 import 'package:hello_mqtt/widgets/display/canvas_element.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_canvas_bloc.dart';
 import 'package:rxdart/rxdart.dart';

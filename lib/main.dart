@@ -1,12 +1,12 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:hello_mqtt/dataaccess/UnitOfWork.dart';
-import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
+import 'package:hello_mqtt/dataaccess/unit_of_work.dart';
+import 'package:hello_mqtt/settings/app_settings_bloc.dart';
 import 'package:hello_mqtt/widgets/screens/app_settings.dart';
 import 'package:moor_db_viewer/moor_db_viewer.dart';
 import 'package:provider/provider.dart';
-import 'dataaccess/ApplicationDb.dart';
+import 'dataaccess/application_db.dart';
 import 'widgets/app.dart';
 import 'widgets/mqtt_input.dart';
 import 'widgets/screens/display/display_canvas.dart';

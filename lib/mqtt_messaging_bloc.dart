@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:ui';
-import 'package:hello_mqtt/IDisposable.dart';
-import 'package:hello_mqtt/MqttMessageRequest.dart';
-import 'package:hello_mqtt/MqttMessageService.dart';
-import 'package:hello_mqtt/dataaccess/UnitOfWork.dart';
-import 'package:hello_mqtt/mqtt/MqttClientCrossPicker.dart';
-import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
-import 'package:hello_mqtt/settings/AppSettingsStates.dart';
+import 'package:hello_mqtt/disposable.i.dart';
+import 'package:hello_mqtt/mqtt_message_request.dart';
+import 'package:hello_mqtt/mqtt_message_service.dart';
+import 'package:hello_mqtt/dataaccess/unit_of_work.dart';
+import 'package:hello_mqtt/mqtt/mqtt_client_cross_picker.dart';
+import 'package:hello_mqtt/settings/app_settings_bloc.dart';
+import 'package:hello_mqtt/settings/app_settings_states.dart';
 import 'package:rxdart/rxdart.dart';
 
 class MqttMessagingBloc implements IDisposable {

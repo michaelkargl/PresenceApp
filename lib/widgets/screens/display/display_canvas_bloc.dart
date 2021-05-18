@@ -1,7 +1,7 @@
   import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:hello_mqtt/IDisposable.dart';
+import 'package:hello_mqtt/disposable.i.dart';
 import 'package:hello_mqtt/widgets/display/canvas_element.dart';
 
 abstract class IDisplayCanvasBloc implements ChangeNotifier, IDisposable {

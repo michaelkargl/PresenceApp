@@ -1,5 +1,5 @@
 import 'package:mqtt_client/mqtt_client.dart';
-import 'IDisposable.dart';
+import 'disposable.i.dart';
 
 abstract class IMqttMessageService extends IDisposable {
   MqttConnectionState? get connectionState;

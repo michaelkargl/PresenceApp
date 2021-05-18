@@ -1,6 +1,6 @@
 
-import 'package:hello_mqtt/dataaccess/ApplicationDb.dart';
-import 'package:hello_mqtt/repository/MqttRepository.dart';
+import 'package:hello_mqtt/dataaccess/application_db.dart';
+import 'package:hello_mqtt/repository/mqtt_repository.dart';
 
 abstract class IUnitOfWork {
   IMqttRepository get mqttRepository;

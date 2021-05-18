@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
-import 'package:hello_mqtt/IDisposable.dart';
+import 'package:hello_mqtt/disposable.i.dart';
 import 'package:hello_mqtt/widgets/display/display_painter.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_canvas_bloc.dart';
 
