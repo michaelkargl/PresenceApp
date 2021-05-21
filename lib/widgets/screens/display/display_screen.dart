@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_screen_bloc.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_canvas_bloc.dart';
+import 'package:hello_mqtt/widgets/tool_selector.dart';
 
 import 'display_canvas.dart';
 
@@ -30,10 +31,20 @@ class _State extends State<DisplayScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(),
-    body: DisplayCanvas(_displayCanvasBloc),
+    // TODO: Clarify why exactly this is needed
+    // TODO: https://flutter.dev/docs/development/ui/layout/constraints
+    body: SizedBox.expand(
+      child: Container(
+        child: Column(
+          children: [
+            ToolSelector(),
+            Expanded(child: DisplayCanvas(_displayCanvasBloc)),
+          ],
+        )
+      )
+    ) 
   );
-  }
+
 }
