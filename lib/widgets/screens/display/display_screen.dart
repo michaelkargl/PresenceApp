@@ -1,8 +1,13 @@
+import 'dart:collection';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_screen_bloc.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_canvas_bloc.dart';
+import 'package:hello_mqtt/widgets/tooling/tool_selector/tool_selector_item.dart';
 import 'package:hello_mqtt/widgets/tooling/toolbox_menu/toolbox_menu.dart';
+import 'package:hello_mqtt/widgets/tooling/toolbox_menu/toolbox_menu_item.dart';
+import 'package:hello_mqtt/widgets/tooling/tools.dart';
 
 import 'display_canvas.dart';
 
@@ -24,6 +29,7 @@ class DisplayScreen extends StatefulWidget {
 class _State extends State<DisplayScreen> {
   late final IDisplayScreenBloc _displayScreenBloc; // ignore: unused_field
   late final IDisplayCanvasBloc _displayCanvasBloc;
+  late final ToolboxMenuItem menuItem;
 
   _State(
     this._displayCanvasBloc,
@@ -32,9 +38,17 @@ class _State extends State<DisplayScreen> {
 
   @override
   void initState() {
-    _displayScreenBloc.drawBackgroundSink.add(null);
-    
     super.initState();
+
+    _displayScreenBloc.drawBackgroundSink.add(null);
+
+    menuItem = ToolboxMenuItem(
+      toolItems: UnmodifiableListView([
+        ToolSelectorItem(tool: Tools.Square, icon: Icons.crop_square, name: "Square_"),
+        ToolSelectorItem(tool: Tools.Text, icon: Icons.text_rotation_none, name: "Text_"),
+      ])
+    );
+    
   }
 
   @override
@@ -46,7 +60,7 @@ class _State extends State<DisplayScreen> {
       child: Container(
         child: Column(
           children: [
-            ToolboxMenu(),
+            ToolboxMenu(menuItem),
             Expanded(child: DisplayCanvas(_displayCanvasBloc)),
           ],
         )
