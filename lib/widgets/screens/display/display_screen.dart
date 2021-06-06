@@ -1,9 +1,8 @@
-import 'dart:developer' as devTools;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_screen_bloc.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_canvas_bloc.dart';
-import 'package:hello_mqtt/widgets/tool_selector/tool_selector.dart';
+import 'package:hello_mqtt/widgets/toolbox_menu/toolbox_menu.dart';
 
 import 'display_canvas.dart';
 
@@ -47,7 +46,7 @@ class _State extends State<DisplayScreen> {
       child: Container(
         child: Column(
           children: [
-            ToolSelector(onToolSelected: (tool) => devTools.log("Selected tool: $tool", name: "${widget.runtimeType}")),
+            ToolboxMenu(),
             Expanded(child: DisplayCanvas(_displayCanvasBloc)),
           ],
         )
