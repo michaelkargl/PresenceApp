@@ -1,6 +1,6 @@
 
 import 'package:flutter/cupertino.dart';
-import 'package:hello_mqtt/widgets/tool_selector/tool_selector.dart';
+import 'package:hello_mqtt/widgets/tooling/tool_selector/tool_selector.dart';
 
 class ToolboxMenu extends StatefulWidget {
   
