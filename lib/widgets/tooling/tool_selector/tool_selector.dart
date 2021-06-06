@@ -1,23 +1,25 @@
+import 'dart:collection';
+
 import 'package:flutter/material.dart';
+import 'package:hello_mqtt/widgets/tooling/tool_selector/tool_selector_item.dart';
+
 
 class ToolSelector extends StatelessWidget {
-  late final Function(String tool) _onToolSelected;
+  late final Function(ToolSelectorItem tool) _onToolSelected;
+  late final UnmodifiableListView<ToolSelectorItem> _tools;
 
-  ToolSelector({required Function(String) onToolSelected}) {
+  ToolSelector(this._tools, {required Function(ToolSelectorItem) onToolSelected}) {
     this._onToolSelected = onToolSelected;
   }
 
   @override
   Widget build(BuildContext context) => Row(
-    children: [
-      _buildButtons(Icons.crop_square, label: "Square"),
-      _buildButtons(Icons.text_rotation_none, label: "Text"),
-    ]
+    children: _tools.map(_buildButtons).toList()
   );
 
-  Widget _buildButtons(IconData icon, {required label}) => OutlinedButton.icon(
-    icon: Icon(icon),
-    label: Text(label),
-    onPressed: () => _onToolSelected(label),
+  Widget _buildButtons(ToolSelectorItem tool) => OutlinedButton.icon(
+    icon: Icon(tool.icon),
+    label: Text(tool.name),
+    onPressed: () => _onToolSelected(tool),
   );
 }
