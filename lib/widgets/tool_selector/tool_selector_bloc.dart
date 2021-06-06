@@ -6,8 +6,9 @@ abstract class IToolSelectorBloc {
 }
 
 
+@Deprecated('Replaced by callbacks')
 class ToolSelectorBloc implements IToolSelectorBloc {
-  final StreamController<String> _selectedToolController = StreamController<String>();
+  final _selectedToolController = StreamController<String>.broadcast();
 
   Stream<String> get selectedTool$ => _selectedToolController.stream;
   Sink<String> get selectedTool => _selectedToolController.sink;

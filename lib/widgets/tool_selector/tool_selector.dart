@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:hello_mqtt/widgets/tool_selector/tool_selector_bloc.dart';
 
 class ToolSelector extends StatelessWidget {
-  late final IToolSelectorBloc _toolSelectorBloc;
+  late final Function(String tool) _onToolSelected;
 
-  ToolSelector(this._toolSelectorBloc);
+  ToolSelector({required Function(String) onToolSelected}) {
+    this._onToolSelected = onToolSelected;
+  }
 
   @override
   Widget build(BuildContext context) => Row(
@@ -17,6 +18,6 @@ class ToolSelector extends StatelessWidget {
   Widget _buildButtons(IconData icon, {required label}) => OutlinedButton.icon(
     icon: Icon(icon),
     label: Text(label),
-    onPressed: () => _toolSelectorBloc.selectedTool.add(label),
+    onPressed: () => _onToolSelected(label),
   );
 }

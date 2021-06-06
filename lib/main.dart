@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hello_mqtt/dataaccess/unit_of_work.dart';
 import 'package:hello_mqtt/settings/app_settings_bloc.dart';
+import 'package:hello_mqtt/widgets/color_indicator/color_indicator_bloc.dart';
 import 'package:hello_mqtt/widgets/screens/app_settings.dart';
 import 'package:hello_mqtt/widgets/tool_selector/tool_selector_bloc.dart';
 import 'package:moor_db_viewer/moor_db_viewer.dart';
@@ -43,11 +44,7 @@ Future<void> setupIocContainerAsync() async {
   container.registerFactory<DisplayScreen>(() {
     final canvasBloc = GetIt.instance.get<IDisplayCanvasBloc>();
     final displayScreenBloc = DisplayScreenBloc(canvasBloc);
-    return DisplayScreen(
-      canvasBloc, 
-      displayScreenBloc,
-      GetIt.instance.get<IToolSelectorBloc>()
-    );
+    return DisplayScreen(canvasBloc, displayScreenBloc);
   });
 }
 
