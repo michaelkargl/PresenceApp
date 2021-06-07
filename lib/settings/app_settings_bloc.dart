@@ -49,12 +49,13 @@ class AppSettingsBloc extends Bloc<events.AppSettingsEvent, states.AppSettingsSt
     events.AppSettingsUpdate event
   ) async* {
     Value<TValue> companionFor<TValue>(TValue? value) => value != null ? Value(value) : Value.absent();
-
+    
+    final settingsVm = event.appSettings;
     var companion = new MqttSettingsEntityCompanion(
-      commandTopic: companionFor(event.commandTopic),
-      brokerHost: companionFor(event.brokerHost),
-      brokerUsername: companionFor(event.brokerUsername),
-      brokerPassword: companionFor(event.brokerPassword),  
+      commandTopic: companionFor(settingsVm.commandTopic),
+      brokerHost: companionFor(settingsVm.brokerHost),
+      brokerUsername: companionFor(settingsVm.brokerUsername),
+      brokerPassword: companionFor(settingsVm.brokerPassword),  
     );
 
     await _unitOfWork.mqttRepository.update(state.settings.id, companion);

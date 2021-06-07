@@ -7,6 +7,7 @@ import 'package:hello_mqtt/dataaccess/application_db.dart';
 import 'package:hello_mqtt/settings/app_settings_bloc.dart';
 import 'package:hello_mqtt/settings/app_settings_states.dart' as blocStates;
 import 'package:hello_mqtt/settings/app_settings_events.dart' as blocEvents;
+import 'package:hello_mqtt/settings/app_settings_vm.dart';
 
 
 class AppSettings extends StatefulWidget {
@@ -75,10 +76,11 @@ class AppSettingsState extends State<AppSettings> implements IDisposable {
   Widget _buildUsernameInput() => _buildTextInput(Icons.person, 'Username', _usernameController, _handleUsernameInputChange);
   Widget _buildPasswordInput() => _buildTextInput(Icons.vpn_key_rounded, 'Password', _passwordController, _handlePasswordInputChange, isSecret: true);
 
-  void _handleUsernameInputChange(String username) =>_appSettingsBloc.add(new blocEvents.AppSettingsUpdate(brokerUsername: username));
-  void _handlePasswordInputChange(String password) =>_appSettingsBloc.add(new blocEvents.AppSettingsUpdate(brokerPassword: password));
-  void _handleTopicInputChange(String topic) =>_appSettingsBloc.add(new blocEvents.AppSettingsUpdate(commandTopic: topic));
-  void _handleUrlInputChange(String url) => _appSettingsBloc.add(new blocEvents.AppSettingsUpdate(brokerHost: url));
+  void _handleAppSettingsUpdate(AppSettingsVm settingsVm) => _appSettingsBloc.add(new blocEvents.AppSettingsUpdate(settingsVm));
+  void _handleUsernameInputChange(String username) =>_handleAppSettingsUpdate(AppSettingsVm(brokerUsername: username));
+  void _handlePasswordInputChange(String password) =>_handleAppSettingsUpdate(AppSettingsVm(brokerPassword: password));
+  void _handleTopicInputChange(String topic) =>_handleAppSettingsUpdate(AppSettingsVm(commandTopic: topic));
+  void _handleUrlInputChange(String url) => _handleAppSettingsUpdate(AppSettingsVm(brokerHost: url));
 
   Widget _buildTextInput(
     IconData icon, 

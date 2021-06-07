@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:hello_mqtt/dataaccess/application_db.dart';
+import 'package:hello_mqtt/settings/app_settings_vm.dart';
 
 abstract class AppSettingsEvent extends Equatable {
   const AppSettingsEvent();
@@ -17,21 +18,10 @@ class AppSettingsLoadSuccessful extends AppSettingsEvent {
   MqttSettings get settings => this._settings;
 }
 
-
 class AppSettingsUpdate extends AppSettingsEvent {
-  final String? brokerHost;
-  final int? brokerPort;
-  final String? commandTopic;
-  final String? brokerUsername;
-  final String? brokerPassword;
-
-  AppSettingsUpdate({
-    this.brokerHost,
-    this.brokerPort,
-    this.commandTopic,
-    this.brokerUsername,
-    this.brokerPassword
-  });
+  final AppSettingsVm appSettings;
+  
+  AppSettingsUpdate(this.appSettings);
 }
 
 
