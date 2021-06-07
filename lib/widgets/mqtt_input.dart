@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:hello_mqtt/MqttMessageRequest.dart';
-import 'package:hello_mqtt/MqttMessagingBloc.dart';
-import 'package:hello_mqtt/dataaccess/UnitOfWork.dart';
-import 'package:hello_mqtt/settings/AppSettingsBloc.dart';
+import 'package:hello_mqtt/mqtt_message_request.dart';
+import 'package:hello_mqtt/mqtt_messaging_bloc.dart';
+import 'package:hello_mqtt/dataaccess/unit_of_work.dart';
+import 'package:hello_mqtt/settings/app_settings_bloc.dart';
 
 class MqttInput extends StatefulWidget {
   final IUnitOfWork _unitOfWork;

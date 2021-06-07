@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
-import 'package:hello_mqtt/IDisposable.dart';
-import 'package:hello_mqtt/dataaccess/ApplicationDb.dart';
-import 'package:hello_mqtt/dataaccess/UnitOfWork.dart';
+import 'package:hello_mqtt/disposable.i.dart';
+import 'package:hello_mqtt/dataaccess/application_db.dart';
+import 'package:hello_mqtt/dataaccess/unit_of_work.dart';
 import 'package:moor/moor.dart';
-import 'package:hello_mqtt/settings/AppSettingsStates.dart' as states;
-import 'AppSettingsEvents.dart' as events;
+import 'package:hello_mqtt/settings/app_settings_states.dart' as states;
+import 'app_settings_events.dart' as events;
 
 
 class AppSettingsBloc extends Bloc<events.AppSettingsEvent, states.AppSettingsState> 
@@ -49,12 +49,13 @@ class AppSettingsBloc extends Bloc<events.AppSettingsEvent, states.AppSettingsSt
     events.AppSettingsUpdate event
   ) async* {
     Value<TValue> companionFor<TValue>(TValue? value) => value != null ? Value(value) : Value.absent();
-
+    
+    final settingsVm = event.appSettings;
     var companion = new MqttSettingsEntityCompanion(
-      commandTopic: companionFor(event.commandTopic),
-      brokerHost: companionFor(event.brokerHost),
-      brokerUsername: companionFor(event.brokerUsername),
-      brokerPassword: companionFor(event.brokerPassword),  
+      commandTopic: companionFor(settingsVm.commandTopic),
+      brokerHost: companionFor(settingsVm.brokerHost),
+      brokerUsername: companionFor(settingsVm.brokerUsername),
+      brokerPassword: companionFor(settingsVm.brokerPassword),  
     );
 
     await _unitOfWork.mqttRepository.update(state.settings.id, companion);

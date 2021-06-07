@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:hello_mqtt/dataaccess/ApplicationDb.dart';
+import 'package:hello_mqtt/dataaccess/application_db.dart';
 
 
 abstract class AppSettingsState extends Equatable {
