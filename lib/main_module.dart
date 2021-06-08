@@ -12,6 +12,7 @@ import 'package:hello_mqtt/widgets/screens/display/display_screen.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_screen_bloc.dart';
 import 'package:hello_mqtt/widgets/tooling/tool_selector/tool_selector_bloc.dart';
 import 'package:moor_db_viewer/moor_db_viewer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MainModule {
 
@@ -22,6 +23,11 @@ class MainModule {
     _registerBlocs(container);
     _registerWidgets(container);
     _registerScreens(container);
+    _registerConfiguration(container);
+  }
+
+  _registerConfiguration(GetIt container) {
+    container.registerFactoryAsync<SharedPreferences>(() => SharedPreferences.getInstance());
   }
 
   _registerScreens(GetIt container) {
@@ -35,7 +41,7 @@ class MainModule {
   }
 
   _registerWidgets(GetIt container) {
-    container.registerLazySingleton(() => App());
+    container.registerLazySingleton(() => App.fromContainer(container));
     container.registerFactory(() => DisplayCanvas(container.get<IDisplayCanvasBloc>()));
     container.registerFactory<MqttInput>(() => MqttInput(
       container.get<IUnitOfWork>(), 
