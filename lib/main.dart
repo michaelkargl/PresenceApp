@@ -8,8 +8,27 @@ import 'widgets/app.dart';
 import 'widgets/screens/display/display_canvas_bloc.dart';
 
 Future<void> _seedAppSettingsAsync(SharedPreferences settings) async {
-   if(!settings.containsKey('app_title'))
-     await settings.setString('app_title', 'Zube Mobile');
+  Map<String, String> stringSettings = {
+    "app_title": "Zube Mobile",
+  };
+
+  Map<String, double> doubleSettings = {
+    "version": 0.1
+  };
+
+  final stringSettings$ = stringSettings.entries
+      .where((entry) => !settings.containsKey(entry.key))
+      .map((entry) => settings.setString(entry.key, entry.value));
+
+  final doubleSettings$ = doubleSettings.entries
+      .where((entry) => !settings.containsKey(entry.key))
+      .map((entry) => settings.setDouble(entry.key, entry.value));
+  
+  
+  await Future.wait([
+    ...stringSettings$,
+    ...doubleSettings$
+  ]);
 }
 
 Future<App> configureApplication() async {

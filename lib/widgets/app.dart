@@ -23,11 +23,14 @@ class _AppState extends State<App> {
   void initState() {
     super.initState();
 
-    widget._settings$
-    .then((settings) => settings.getString('app_title'))
-    .then((title) {
-      if ( title != null)
-        setState(() => _title = title);
+    final settings$ = widget._settings$;
+    final title$ = settings$.then((settings) => settings.getString('app_title'));
+    final version$ = settings$.then((settings) => settings.getDouble('version'));
+    
+    Future.wait([title$, version$]).then((results) {
+      final title = results[0] as String?;
+      final version = results[1] as double?;
+      return setState(() => _title = "$title $version");
     });
   }
 
