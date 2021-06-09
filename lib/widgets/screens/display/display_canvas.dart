@@ -22,27 +22,32 @@ class DisplayCanvas extends StatelessWidget implements IDisposable {
     _subscriptions.add(elementsSubscription);
   }
 
-  String get className => runtimeType.toString();
+  _handleDisplayTapDownGesture(TapDownDetails details) {
+    developer.log('Tapped local: ${details.localPosition}', name: "$runtimeType");
+    developer.log('Tapped global: ${details.globalPosition}', name: "$runtimeType");
+    _displayCanvasBloc.tapDownDetailsSink.add(details);
+  }
+
+  // Enables us to retrieve the actual viewport we can use to programmatically render shapes
+  _updateCanvasSize(double width, double height) => 
+    _displayCanvasBloc.canvasSize.add(Size(width, height));
+
+  Widget _buildDisplayCanvas(BuildContext context, BoxConstraints constraints) => Container(
+    width: constraints.maxWidth,
+    height: constraints.maxHeight,
+    child: CustomPaint(painter: _painter as DisplayPainter)
+  );
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-      onTapDown: (details) {
-        developer.log('Tapped local: ${details.localPosition}', name: className);
-        developer.log('Tapped global: ${details.globalPosition}', name: className);
-        _displayCanvasBloc.tapDownDetailsSink.add(details);
-      },
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final canvasSize = Size(constraints.maxWidth, constraints.maxHeight);
-          _displayCanvasBloc.canvasSize.add(canvasSize);
-
-          return Container(
-            width: canvasSize.width,
-            height: canvasSize.height,
-            child: CustomPaint(painter: _painter as DisplayPainter));
-        }
-      )
-    );
+    onTapDown: _handleDisplayTapDownGesture,
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        _updateCanvasSize(constraints.maxWidth, constraints.maxHeight);
+        return _buildDisplayCanvas(context, constraints);
+      }
+    )
+  );
 
   @override
   void dispose() {
