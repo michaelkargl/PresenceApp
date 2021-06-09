@@ -1,6 +1,8 @@
 
 import 'package:get_it/get_it.dart';
+import 'package:hello_mqtt/common/ioc_module.dart';
 import 'package:hello_mqtt/dataaccess/application_db.dart';
+import 'package:hello_mqtt/dataaccess/data_access_module.dart';
 import 'package:hello_mqtt/dataaccess/unit_of_work.dart';
 import 'package:hello_mqtt/settings/app_settings_bloc.dart';
 import 'package:hello_mqtt/widgets/app.dart';
@@ -14,12 +16,12 @@ import 'package:hello_mqtt/widgets/tooling/tool_selector/tool_selector_bloc.dart
 import 'package:moor_db_viewer/moor_db_viewer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class MainModule {
+class MainModule extends IocModule {
 
-  Future<void> registerComponents() async {
-    var container = GetIt.instance;
+  @override
+  Future<void> registerInContainer(GetIt container) async {
+    await DataAccessModule().registerComponents();
 
-    await _registerDatabaseServicesAsync(container);
     _registerBlocs(container);
     _registerWidgets(container);
     _registerScreens(container);
@@ -53,11 +55,5 @@ class MainModule {
     container.registerFactory<AppSettingsBloc>(() => new AppSettingsBloc(container.get<IUnitOfWork>()));
     container.registerFactory<IDisplayCanvasBloc>(() => DisplayCanvasBloc());
     container.registerFactory<IToolSelectorBloc>(() => ToolSelectorBloc());
-  }
-
-  Future<void> _registerDatabaseServicesAsync(GetIt container) async {
-    var appDb = await openConnectionWeb('db.sqlite');
-    container.registerSingleton<ApplicationDb>(appDb);
-    container.registerFactory<IUnitOfWork>(() => new UnitOfWork(container.get<ApplicationDb>()));
-  }
+  }  
 }
