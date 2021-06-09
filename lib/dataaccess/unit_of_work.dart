@@ -8,9 +8,15 @@ abstract class IUnitOfWork {
 
 class UnitOfWork implements IUnitOfWork {
   final ApplicationDb _appDatabase;
-  late final MqttRepository _mqttRepository = new MqttRepository(_appDatabase);
 
-  UnitOfWork(this._appDatabase);
+  late final IMqttRepository Function(ApplicationDb db) _mqttRepositoryBuilder;
+
+  late final IMqttRepository _mqttRepository = _mqttRepositoryBuilder(_appDatabase);
+
+  UnitOfWork(
+    this._appDatabase,
+    this._mqttRepositoryBuilder
+  );
 
   @override IMqttRepository get mqttRepository => _mqttRepository;
 }

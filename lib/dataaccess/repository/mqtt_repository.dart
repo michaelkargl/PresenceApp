@@ -1,5 +1,4 @@
 import 'package:hello_mqtt/dataaccess/application_db.dart';
-import 'package:moor/moor.dart';
 
 abstract class IMqttRepository {
   // TODO: Once settings are persisted, remove these
@@ -13,9 +12,10 @@ abstract class IMqttRepository {
   Future<int> update(int id, MqttSettingsEntityCompanion deltaCompanion);
 }
 
+
 // TODO: Research Moor Daos
 class MqttRepository implements IMqttRepository {
-  final ApplicationDb _database;
+  late final ApplicationDb _database;
 
   MqttRepository(this._database);
 
