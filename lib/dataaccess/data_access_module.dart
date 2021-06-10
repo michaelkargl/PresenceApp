@@ -10,6 +10,7 @@ class DataAccessModule extends IocModule {
 
   @override
   Future<void> registerInContainer(GetIt rootContainer) async {
+    // TODO #35: Rethink this 'await'
     var appDb = await openConnectionWeb('db.sqlite');
     rootContainer.registerSingleton<ApplicationDb>(appDb);
     

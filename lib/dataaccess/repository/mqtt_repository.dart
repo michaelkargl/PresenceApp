@@ -1,7 +1,7 @@
 import 'package:hello_mqtt/dataaccess/application_db.dart';
 
 abstract class IMqttRepository {
-  // TODO: Once settings are persisted, remove these
+  // TODO #34: Once settings are persisted, remove these
   String get topic;
   String get url;
   String get username;
@@ -13,13 +13,13 @@ abstract class IMqttRepository {
 }
 
 
-// TODO: Research Moor Daos
 class MqttRepository implements IMqttRepository {
-  late final ApplicationDb _database;
+  //TODO #22: Use MoorDaos instead of god-object
+  final ApplicationDb _database;
 
   MqttRepository(this._database);
 
-  // TODO: Once settings are persisted, remove these
+  // TODO #34: As a first step, move these into configuration
   // One can use a public broker for testing
   // Use https://test.mosquitto.org/ as broker
   //     Broker: ws://test.mosquitto.org
