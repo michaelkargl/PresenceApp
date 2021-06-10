@@ -8,11 +8,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hello_mqtt/widgets/app.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  late final Future<SharedPreferences> _preferences;
+
+  _givenSettingsAsync(Map<String, Object> values) {
+    SharedPreferences.setMockInitialValues(values);
+    _preferences = SharedPreferences.getInstance();
+  }
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(App());
+    _givenSettingsAsync({ 'appVersion': '1.0' });
+    
+    await tester.pumpWidget(App(_preferences));
 
     // Verify that our counter starts at 0.
     expect(find.text('0'), findsOneWidget);
