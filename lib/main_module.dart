@@ -19,13 +19,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 class MainModule extends IocModule {
 
   @override
-  Future<void> registerInContainer(GetIt container) async {
+  Future<void> registerInContainer(GetIt rootContainer) async {
     await DataAccessModule().registerComponents();
 
-    _registerBlocs(container);
-    _registerWidgets(container);
-    _registerScreens(container);
-    _registerConfiguration(container);
+    _registerBlocs(rootContainer);
+    _registerWidgets(rootContainer);
+    _registerScreens(rootContainer);
+    _registerConfiguration(rootContainer);
   }
 
   _registerConfiguration(GetIt container) {
