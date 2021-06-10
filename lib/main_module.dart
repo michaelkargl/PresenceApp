@@ -22,10 +22,11 @@ class MainModule extends IocModule {
   Future<void> registerInContainer(GetIt rootContainer) async {
     await DataAccessModule().registerComponents();
 
+    // mind the order of calls
+    _registerConfiguration(rootContainer);
     _registerBlocs(rootContainer);
     _registerWidgets(rootContainer);
     _registerScreens(rootContainer);
-    _registerConfiguration(rootContainer);
   }
 
   _registerConfiguration(GetIt container) {
@@ -43,7 +44,7 @@ class MainModule extends IocModule {
   }
 
   _registerWidgets(GetIt container) {
-    container.registerLazySingleton(() => App.fromContainer(container));
+    container.registerLazySingleton(() => App(container.getAsync<SharedPreferences>()));
     container.registerFactory(() => DisplayCanvas(container.get<IDisplayCanvasBloc>()));
     container.registerFactory<MqttInput>(() => MqttInput(
       container.get<IUnitOfWork>(), 
