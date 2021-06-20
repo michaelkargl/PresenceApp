@@ -27,21 +27,21 @@ class AppSettingsBloc extends Bloc<events.AppSettingsEvent, states.AppSettingsSt
       yield* _handleUpdateEvent(state as states.AppSettingsInitialized, event);
 
     } if(event is events.AppSettingsUpdateSuccessful) {
-      add(new events.AppSettingsLoading());
+      add(events.AppSettingsLoading());
     }
   }
 
   Stream<states.AppSettingsState> _handleLoadingEvent(events.AppSettingsLoading event) async* {
     try {
       var settings = await _unitOfWork.mqttRepository.watch().first;
-      add(new events.AppSettingsLoadSuccessful(settings));
+      add(events.AppSettingsLoadSuccessful(settings));
     } catch(err) {
-      yield new states.AppSettingsError(err.toString());
+      yield states.AppSettingsError(err.toString());
     }
   }
 
   Stream<states.AppSettingsState> _handleLoadSuccessful(events.AppSettingsLoadSuccessful event) async* {
-    yield new states.AppSettingsInitialized(event.settings);
+    yield states.AppSettingsInitialized(event.settings);
   }
 
   Stream<states.AppSettingsState> _handleUpdateEvent(
