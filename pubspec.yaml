@@ -45,6 +45,7 @@ dev_dependencies:
   moor_generator: # Generates query code based on your tables
   build_runner: # Common tool for code-generation, maintained by the Dart team
   build_web_compilers:
+  lints: ^1.0.1
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
