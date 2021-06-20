@@ -4,6 +4,9 @@ import 'package:hello_mqtt/common/ioc_module.dart';
 import 'package:hello_mqtt/dataaccess/application_db.dart';
 import 'package:hello_mqtt/dataaccess/data_access_module.dart';
 import 'package:hello_mqtt/dataaccess/unit_of_work.dart';
+import 'package:hello_mqtt/options/options.dart';
+import 'package:hello_mqtt/options/shared_preference_options.dart/title_options.dart';
+import 'package:hello_mqtt/options/shared_preference_options.dart/version_options.dart';
 import 'package:hello_mqtt/settings/app_settings_bloc.dart';
 import 'package:hello_mqtt/widgets/app.dart';
 import 'package:hello_mqtt/widgets/mqtt_input.dart';
@@ -15,6 +18,7 @@ import 'package:hello_mqtt/widgets/screens/display/display_screen_bloc.dart';
 import 'package:hello_mqtt/widgets/tooling/tool_selector/tool_selector_bloc.dart';
 import 'package:moor_db_viewer/moor_db_viewer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hello_mqtt/options/options_extension.dart';
 
 class MainModule extends IocModule {
 
@@ -30,7 +34,14 @@ class MainModule extends IocModule {
   }
 
   _registerConfiguration(GetIt container) {
-    container.registerFactoryAsync<SharedPreferences>(() => SharedPreferences.getInstance());
+    container.registerFactoryAsync<SharedPreferences>(() async => 
+      // TODO #28: Refactor hardcoded configuration (file, builder, ...)
+      await SharedPreferences.getInstance()
+      ..setString('title', 'Zube Mobile')
+      ..setDouble('version', 0.2)
+    );
+    container.registerOption<VersionOption>(VersionOptionProvider(container.getAsync<SharedPreferences>()));
+    container.registerOption<TitleOption>(TitleOptionProvider(container.getAsync<SharedPreferences>()));
   }
 
   _registerScreens(GetIt container) {
@@ -44,7 +55,10 @@ class MainModule extends IocModule {
   }
 
   _registerWidgets(GetIt container) {
-    container.registerLazySingleton(() => App(container.getAsync<SharedPreferences>()));
+    container.registerLazySingleton(() => App(
+      container.get<IOption<TitleOption>>(),
+      container.get<IOption<VersionOption>>()
+    ));
     container.registerFactory(() => DisplayCanvas(container.get<IDisplayCanvasBloc>()));
     container.registerFactory<MqttInput>(() => MqttInput(
       container.get<IUnitOfWork>(), 

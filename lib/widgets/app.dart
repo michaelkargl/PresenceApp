@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
+import 'package:hello_mqtt/options/options.dart';
+import 'package:hello_mqtt/options/shared_preference_options.dart/title_options.dart';
+import 'package:hello_mqtt/options/shared_preference_options.dart/version_options.dart';
 import 'package:hello_mqtt/widgets/screens/home_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class App extends StatefulWidget {
-  late final Future<SharedPreferences> _settings$;
+  late final IOption<TitleOption> _titleOption;
+  late final IOption<VersionOption> _versionOption;
 
-  App(this._settings$);
+  App(this._titleOption, this._versionOption);
     
   @override
   _AppState createState() => _AppState();
@@ -19,15 +22,17 @@ class _AppState extends State<App> {
   void initState() {
     super.initState();
 
-    final settings$ = widget._settings$;
-    final title$ = settings$.then((settings) => settings.getString('app_title'));
-    final version$ = settings$.then((settings) => settings.getDouble('version'));
-    
-    Future.wait([title$, version$]).then((results) {
-      final title = results[0] as String?;
-      final version = results[1] as double?;
-      return setState(() => _title = "$title $version");
+    final titleOption$ = widget._titleOption.value;
+    final versionOption$ = widget._versionOption.value;
+    final title$ = Future.wait([titleOption$, versionOption$]).then((results) {
+      final titleOption = results[0] as TitleOption;
+      final versionOption = results[1] as VersionOption;
+      return "${titleOption.title} ${versionOption.version}";
     });
+
+    title$.then((t) => 
+      setState(() => _title = t)
+    );
   }
 
   @override
