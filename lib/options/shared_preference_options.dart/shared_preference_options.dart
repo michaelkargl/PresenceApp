@@ -8,6 +8,6 @@ abstract class SharedPreferenceOptionProvider<TValue> implements IOptionProvider
 
   SharedPreferenceOptionProvider(this._sharedPreferences);
 
-  Future<String?> getString(String key) async => await sharedPreferences.then((p) => p.getString(key));
-  Future<double?> getDouble(String key) async => await sharedPreferences.then((p) => p.getDouble(key));
+  Future<String?> getString(String key) async => (await sharedPreferences).getString(key);
+  Future<double?> getDouble(String key) async => (await sharedPreferences).getDouble(key);
 }

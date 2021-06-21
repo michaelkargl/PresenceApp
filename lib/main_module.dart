@@ -34,12 +34,9 @@ class MainModule extends IocModule {
   }
 
   _registerConfiguration(GetIt container) {
-    container.registerFactoryAsync<SharedPreferences>(() async => 
-      // TODO #28: Refactor hardcoded configuration (file, builder, ...)
-      await SharedPreferences.getInstance()
-      ..setString('title', 'Zube Mobile')
-      ..setDouble('version', 0.2)
-    );
+    // TODO: Research if there is a way to defer long-running initializations like that 
+    // TODO: Background initializing? Plymouth screen? Send user to landing page that does the loading?
+    container.registerSingletonAsync<SharedPreferences>(() => SharedPreferences.getInstance());
     container.registerOption<VersionOption>(VersionOptionProvider(container.getAsync<SharedPreferences>()));
     container.registerOption<TitleOption>(TitleOptionProvider(container.getAsync<SharedPreferences>()));
   }
