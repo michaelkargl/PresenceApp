@@ -14,13 +14,22 @@ class MqttSettingsSeed implements IMqttSettingsSeed {
   @override
   double get version => 0.1;
 
+  // One can use a public broker for testing
+  // Use https://test.mosquitto.org/ as broker
+  //     Broker: ws://test.mosquitto.org
+  //     Path: /mqtt
+  //     Port: 8080
+  // and use the emqx dashboard to monitor the traffic
+  // https://www.emqx.io/mqtt/public-mqtt5-broker
+
+
   @override
   MqttSettingsEntityCompanion get value => MqttSettingsEntityCompanion(
     id: Value(0),
-    brokerHost: Value('seeded_broker'),
-    brokerPassword: Value('seeded_password'),
-    brokerPort: Value(1234),
-    brokerUsername: Value('seeded_user'),
-    commandTopic: Value('seeded_topic')
+    brokerHost: Value('ws://test.mosquitto.org'),
+    brokerPort: Value(8080),
+    brokerUsername: Value(''),
+    brokerPassword: Value(''),
+    commandTopic: Value('zube-mobile')
   );
 }

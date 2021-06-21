@@ -18,13 +18,14 @@ class MqttSettingsSeeder extends ISeeder<MqttSettingsEntityCompanion> {
   Future<void> seedAsync() async {
     if(!await testSeedAsync()) {
       final rowsInserted = await _mqttRepository.insert(_seed.value);
-      developer.log("$runtimeType inserted $rowsInserted rows.");
+      developer.log("Inserted $rowsInserted rows.", name: "$runtimeType");
+    } else {
+      developer.log("No seeding necessary", name: "$runtimeType");
     }
   }
   
   @override
   Future<bool> testSeedAsync() async {
-    // TODO: Test all injected seeds if their versions are already seeded
     final settings = await _mqttRepository.getSingle();
     return settings != null;
   }

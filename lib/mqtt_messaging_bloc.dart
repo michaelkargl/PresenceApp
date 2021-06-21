@@ -10,10 +10,10 @@ import 'package:hello_mqtt/settings/app_settings_states.dart';
 import 'package:rxdart/rxdart.dart';
 
 class MqttMessagingBloc implements IDisposable {
-  StreamController<String> _urlController = StreamController.broadcast();
-  StreamController<String> _payloadController = StreamController.broadcast();
-  StreamController<Null> _sendSubject = StreamController.broadcast();
-  StreamController<Color> _colorController = StreamController.broadcast();
+  final _urlController = StreamController<String>.broadcast();
+  final _payloadController = StreamController<String>.broadcast();
+  final _sendSubject = StreamController<Null>.broadcast();
+  final _colorController = StreamController<Color>.broadcast();
 
   late final Stream<MqttMessageRequest> mqttMessageStream$;
   late final MqttMessageService _mqttMessageService;
@@ -41,27 +41,31 @@ class MqttMessagingBloc implements IDisposable {
       commandTopic$.where((t) => t != null),
       (String payload, String? topic) {
       print("payloadStream: $payload");
-      return new MqttMessageRequest(payload: payload, topic: topic!);
+      return MqttMessageRequest(payload: payload, topic: topic!);
     }).asBroadcastStream();
 
-    final mqttClient = new MqttClientCrossPicker().pick();
-    _mqttMessageService = new MqttMessageService(mqttClient);
+    final mqttClient = MqttClientCrossPicker().pick();
+    _mqttMessageService = MqttMessageService(mqttClient);
+
+
+    // TODO: retrieve from appSettings$ or options
+    final topic = '';
+    final username = '';
+    final password = '';
 
     colorStream.listen((event) {
-      var request =
-          new MqttMessageRequest(topic: unitOfWork.mqttRepository.topic, payload: event.toString());
-
-      _publishMessage(request, mqttSettings.username, mqttSettings.password);
+      var request = MqttMessageRequest(topic: topic, payload: event.toString());
+      _publishMessage(request, username, password);
     });
 
     // Emits the most recently emitted message (if any) emitted by the source
     // Stream since the previous emission from the sendStream.
     mqttMessageStream$.sample(sendStream).distinct().listen((message) {
-      _publishMessage(message, mqttSettings.username, mqttSettings.password);
+      _publishMessage(message, username, password);
     });
 
     _mqttMessageService
-        .subscribe(mqttSettings.topic, MqttQos.atLeastOnce)
+        .subscribe(topic, MqttQos.atLeastOnce)
         .then((subscriptionUpdates) {
       subscriptionUpdates?.listen((List<MqttReceivedMessage<MqttMessage>> messages) {
         messages.forEach((message) {

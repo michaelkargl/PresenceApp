@@ -33,8 +33,8 @@ class AppSettingsBloc extends Bloc<events.AppSettingsEvent, states.AppSettingsSt
 
   Stream<states.AppSettingsState> _handleLoadingEvent(events.AppSettingsLoading event) async* {
     try {
-      var settings = await _unitOfWork.mqttRepository.watch().first;
-      add(events.AppSettingsLoadSuccessful(settings));
+      var settings = await _unitOfWork.mqttRepository.getSingle();
+      add(events.AppSettingsLoadSuccessful(settings!));
     } catch(err) {
       yield states.AppSettingsError(err.toString());
     }

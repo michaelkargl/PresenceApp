@@ -18,7 +18,7 @@ class AppSettingsError extends AppSettingsState {
 
   AppSettingsError(this._errorMessage);
 
-  String get errorMessage => this._errorMessage;
+  String get errorMessage => _errorMessage;
   
   @override
   List<Object> get props => [_errorMessage];
@@ -31,7 +31,7 @@ class AppSettingsInitialized extends AppSettingsState {
 
   AppSettingsInitialized(this._settings);
 
-  MqttSettings get settings => this._settings;
+  MqttSettings get settings => _settings;
 
   @override
   List<Object> get props => [

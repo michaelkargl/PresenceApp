@@ -5,8 +5,8 @@ import 'package:get_it/get_it.dart';
 import 'package:hello_mqtt/disposable.i.dart';
 import 'package:hello_mqtt/dataaccess/application_db.dart';
 import 'package:hello_mqtt/settings/app_settings_bloc.dart';
-import 'package:hello_mqtt/settings/app_settings_states.dart' as blocStates;
-import 'package:hello_mqtt/settings/app_settings_events.dart' as blocEvents;
+import 'package:hello_mqtt/settings/app_settings_states.dart' as bloc_states;
+import 'package:hello_mqtt/settings/app_settings_events.dart' as bloc_events;
 import 'package:hello_mqtt/settings/app_settings_vm.dart';
 
 
@@ -18,17 +18,17 @@ class AppSettings extends StatefulWidget {
 
 class AppSettingsState extends State<AppSettings> implements IDisposable {
   final AppSettingsBloc _appSettingsBloc;
-  final TextEditingController _urlController = new TextEditingController();
-  final TextEditingController _topicController = new TextEditingController();
-  final TextEditingController _usernameController = new TextEditingController();
-  final TextEditingController _passwordController = new TextEditingController();
+  final TextEditingController _urlController = TextEditingController();
+  final TextEditingController _topicController = TextEditingController();
+  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
   AppSettingsState(this._appSettingsBloc);
   AppSettingsState.fromContainer(): this(GetIt.instance.get<AppSettingsBloc>());
 
   @override
   void initState() {
-    _appSettingsBloc.add(new blocEvents.AppSettingsLoading());
+    _appSettingsBloc.add(bloc_events.AppSettingsLoading());
     
     super.initState();
   }
@@ -46,18 +46,18 @@ class AppSettingsState extends State<AppSettings> implements IDisposable {
             _buildUsernameInput(),
             _buildPasswordInput(),
 
-            BlocConsumer<AppSettingsBloc, blocStates.AppSettingsState>(
-              buildWhen: (prev, curr) => prev != curr && curr is blocStates.AppSettingsInitialized,
+            BlocConsumer<AppSettingsBloc, bloc_states.AppSettingsState>(
+              buildWhen: (prev, curr) => prev != curr && curr is bloc_states.AppSettingsInitialized,
               builder: (context, state) {
-                if(!(state is blocStates.AppSettingsInitialized)) {
+                if(state is! bloc_states.AppSettingsInitialized) {
                   return Text("Loading...");
                 }
 
                 return _buildDebugOutput(state.settings);
               },
-              listenWhen: (prev, curr) => prev != curr && curr is blocStates.AppSettingsInitialized,
+              listenWhen: (prev, curr) => prev != curr && curr is bloc_states.AppSettingsInitialized,
               listener: (context, state) {
-                if(state is blocStates.AppSettingsInitialized) {
+                if(state is bloc_states.AppSettingsInitialized) {
                   _setControllerValue(_urlController, state.settings.brokerHost);
                   _setControllerValue(_topicController, state.settings.commandTopic);
                   _setControllerValue(_passwordController, state.settings.brokerPassword);
@@ -76,7 +76,7 @@ class AppSettingsState extends State<AppSettings> implements IDisposable {
   Widget _buildUsernameInput() => _buildTextInput(Icons.person, 'Username', _usernameController, _handleUsernameInputChange);
   Widget _buildPasswordInput() => _buildTextInput(Icons.vpn_key_rounded, 'Password', _passwordController, _handlePasswordInputChange, isSecret: true);
 
-  void _handleAppSettingsUpdate(AppSettingsVm settingsVm) => _appSettingsBloc.add(new blocEvents.AppSettingsUpdate(settingsVm));
+  void _handleAppSettingsUpdate(AppSettingsVm settingsVm) => _appSettingsBloc.add(bloc_events.AppSettingsUpdate(settingsVm));
   void _handleUsernameInputChange(String username) =>_handleAppSettingsUpdate(AppSettingsVm(brokerUsername: username));
   void _handlePasswordInputChange(String password) =>_handleAppSettingsUpdate(AppSettingsVm(brokerPassword: password));
   void _handleTopicInputChange(String topic) =>_handleAppSettingsUpdate(AppSettingsVm(commandTopic: topic));
@@ -87,7 +87,7 @@ class AppSettingsState extends State<AppSettings> implements IDisposable {
     String label,
     TextEditingController controller,
     void Function(String value) onChange,
-    { isSecret: false }
+    { bool isSecret = false }
   ) => TextField(
     obscureText: isSecret,
     decoration: InputDecoration(
@@ -107,7 +107,7 @@ class AppSettingsState extends State<AppSettings> implements IDisposable {
             label,
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
-          Text("${valueSelector(settings)}"),
+          Text(valueSelector(settings) ?? ''),
         ]);
     }
 
@@ -125,8 +125,9 @@ class AppSettingsState extends State<AppSettings> implements IDisposable {
   // Modifying the controller, also moves the cursor the the left or right, depending on platform
   // https://github.com/flutter/flutter/issues/22171
   void _setControllerValue(TextEditingController controller, String? value) {
-    if(value == null)
+    if(value == null) {
       return;
+    }
     
     controller.text = value;
     controller.selection = TextSelection.fromPosition(
