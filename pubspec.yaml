@@ -29,11 +29,13 @@ dependencies:
   http: any
   moor: ^4.0.0
   moor_db_viewer: ^3.0.0
+  moor_flutter: ^4.0.0
+  moor_generator: # Generates query code based on your tables
   sqlite3_flutter_libs:
   path_provider:
   path:
   cupertino_icons: ^1.0.0 # Cupertino Icons font
-  get_it: ^6.1.1
+  get_it: ^7.1.4
   flutter_bloc: ^7.0.0
   bloc: ^7.0.0
   equatable: ^2.0.0
@@ -42,7 +44,6 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  moor_generator: # Generates query code based on your tables
   build_runner: # Common tool for code-generation, maintained by the Dart team
   build_web_compilers:
   lints: ^1.0.1
