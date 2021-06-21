@@ -35,7 +35,7 @@ dependencies:
   path_provider:
   path:
   cupertino_icons: ^1.0.0 # Cupertino Icons font
-  get_it: ^7.1.4
+  get_it: ^7.1.0
   flutter_bloc: ^7.0.0
   bloc: ^7.0.0
   equatable: ^2.0.0
