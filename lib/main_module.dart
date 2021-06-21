@@ -64,7 +64,7 @@ class MainModule extends IocModule {
   }
 
   _registerBlocs(GetIt container) {
-    container.registerFactory<AppSettingsBloc>(() => new AppSettingsBloc(container.get<IUnitOfWork>()));
+    container.registerFactory<AppSettingsBloc>(() => AppSettingsBloc(container.get<IUnitOfWork>()));
     container.registerFactory<IDisplayCanvasBloc>(() => DisplayCanvasBloc());
     container.registerFactory<IToolSelectorBloc>(() => ToolSelectorBloc());
   }  
