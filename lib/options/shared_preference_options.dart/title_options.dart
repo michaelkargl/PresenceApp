@@ -10,7 +10,7 @@ class TitleOptionProvider extends SharedPreferenceOptionProvider<TitleOption> {
   TitleOptionProvider(Future<SharedPreferences> _sharedPreferences) : super(_sharedPreferences);
 
   @override
-  Future<TitleOption> get value async => TitleOption()..title = await getString('app_title');
+  Future<TitleOption> get value async => TitleOption()..title = (await getString('app_title'));
 }
 
 

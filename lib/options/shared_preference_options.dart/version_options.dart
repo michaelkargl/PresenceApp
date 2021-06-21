@@ -10,6 +10,6 @@ class VersionOptionProvider extends SharedPreferenceOptionProvider<VersionOption
   VersionOptionProvider(Future<SharedPreferences> _sharedPreferences) : super(_sharedPreferences);
 
   @override
-  Future<VersionOption> get value async => VersionOption()..version = await getDouble('version');
+  Future<VersionOption> get value async => VersionOption()..version = (await getDouble('version'));
 }
 

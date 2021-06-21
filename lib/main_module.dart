@@ -1,7 +1,7 @@
 
 import 'package:get_it/get_it.dart';
 import 'package:hello_mqtt/common/ioc_module.dart';
-import 'package:hello_mqtt/dataaccess/application_db.dart';
+import 'package:hello_mqtt/dataaccess/database/application_db.dart';
 import 'package:hello_mqtt/dataaccess/data_access_module.dart';
 import 'package:hello_mqtt/dataaccess/unit_of_work.dart';
 import 'package:hello_mqtt/options/options.dart';
@@ -34,7 +34,7 @@ class MainModule extends IocModule {
   }
 
   _registerConfiguration(GetIt container) {
-    // TODO: Research if there is a way to defer long-running initializations like that 
+    // TODO: Research if there is a way to defer long-running initializations like that
     // TODO: Background initializing? Plymouth screen? Send user to landing page that does the loading?
     container.registerSingletonAsync<SharedPreferences>(() => SharedPreferences.getInstance());
     container.registerOption<VersionOption>(VersionOptionProvider(container.getAsync<SharedPreferences>()));

@@ -1,5 +1,5 @@
 
-import 'package:hello_mqtt/dataaccess/application_db.dart';
+import 'package:hello_mqtt/dataaccess/database/application_db.dart';
 import 'package:hello_mqtt/dataaccess/seeding/seed.interface.dart';
 import 'package:moor/moor.dart';
 
@@ -28,8 +28,8 @@ class MqttSettingsSeed implements IMqttSettingsSeed {
     id: Value(0),
     brokerHost: Value('ws://test.mosquitto.org'),
     brokerPort: Value(8080),
-    brokerUsername: Value(''),
-    brokerPassword: Value(''),
+    brokerUsername: Value.absent(),
+    brokerPassword: Value.absent(),
     commandTopic: Value('zube-mobile')
   );
 }
