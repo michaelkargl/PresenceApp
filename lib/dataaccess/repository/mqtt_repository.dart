@@ -9,7 +9,10 @@ abstract class IMqttRepository {
   int get port;
 
   Stream<MqttSettings> watch();
+
+  Future<MqttSettings?> getSingle();
   Future<int> update(int id, MqttSettingsEntityCompanion deltaCompanion);
+  Future<int> insert(MqttSettingsEntityCompanion deltaCompanion);
 }
 
 
@@ -27,20 +30,20 @@ class MqttRepository implements IMqttRepository {
   //     Port: 8080
   // and use the emqx dashboard to monitor the traffic
   // https://www.emqx.io/mqtt/public-mqtt5-broker
-  String get topic => 'mqtt_mobile';
-  String get url => 'ws://test.mosquitto.org';
-  int get port => 8080;
-  String get username => '';
-  String get password => '';
+  @override String get topic => 'mqtt_mobile';
+  @override String get url => 'ws://test.mosquitto.org';
+  @override int get port => 8080;
+  @override String get username => '';
+  @override String get password => '';
 
+  @override
   Stream<MqttSettings> watch() {
     final query = _database.select(_database.mqttSettingsEntity)..limit(1);
-    //..where((settings) => settings.id.equals(id));
-
     return query.watchSingle();
   }
 
   /// Returns the id of the inserted element
+  @override
   Future<int> update(int id, MqttSettingsEntityCompanion deltaCompanion) async {
     print("Updating mqtt_setting $id");
 
@@ -48,5 +51,19 @@ class MqttRepository implements IMqttRepository {
       ..where((settings) => settings.id.equals(id));
 
     return await query.write(deltaCompanion);
+  }
+
+  @override
+  Future<int> insert(MqttSettingsEntityCompanion deltaCompanion) async {
+    print("Inserting ${deltaCompanion.runtimeType} with id ${deltaCompanion.id.value}");
+    return await _database.into(_database.mqttSettingsEntity).insert(deltaCompanion);
+  }
+
+  @override
+  Future<MqttSettings?> getSingle() async {
+    final query = _database.select(_database.mqttSettingsEntity)..limit(1);
+    final settings = await query.getSingleOrNull();
+    
+    return settings;
   }
 }
