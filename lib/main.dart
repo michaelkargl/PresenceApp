@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hello_mqtt/dataaccess/application_db.dart';
+import 'package:hello_mqtt/dataaccess/seeding/seeder.interface.dart';
 import 'package:hello_mqtt/main_module.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,12 +33,20 @@ Future<void> _seedAppSettingsAsync(SharedPreferences settings) async {
   ]);
 }
 
+_seedDatabaseAsync(ISeeder<dynamic> seeder) async { 
+  await seeder.seedAsync();
+}
+
 Future<App> configureApplication() async {
   await MainModule().registerComponents();
   final container = GetIt.instance;
 
   await _seedAppSettingsAsync(
     await container.getAsync<SharedPreferences>()
+  );
+
+  await _seedDatabaseAsync(
+    container.get<ISeeder<MqttSettingsEntityCompanion>>()
   );
 
   EquatableConfig.stringify = true;
