@@ -14,7 +14,7 @@ class DataAccessModule extends IocModule {
 
   @override
   Future<void> registerInContainer(GetIt rootContainer) async {
-    rootContainer.registerSingleton<ApplicationDb>(ApplicationDbBuilder().build());
+    rootContainer.registerLazySingleton<ApplicationDb>(() => ApplicationDbBuilder().build());
 
     rootContainer.registerFactory<IUnitOfWork>(() => UnitOfWork(
       rootContainer.get<ApplicationDb>(),
