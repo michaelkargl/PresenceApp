@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:hello_mqtt/dataaccess/application_db.dart';
+import 'package:hello_mqtt/dataaccess/database/application_db.dart';
 import 'package:hello_mqtt/settings/app_settings_vm.dart';
 
 abstract class AppSettingsEvent extends Equatable {
@@ -15,7 +15,7 @@ class AppSettingsLoadSuccessful extends AppSettingsEvent {
 
   AppSettingsLoadSuccessful(this._settings);
 
-  MqttSettings get settings => this._settings;
+  MqttSettings get settings => _settings;
 }
 
 class AppSettingsUpdate extends AppSettingsEvent {

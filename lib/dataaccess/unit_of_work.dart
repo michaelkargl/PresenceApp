@@ -1,6 +1,6 @@
 
-import 'package:hello_mqtt/dataaccess/application_db.dart';
 import 'package:hello_mqtt/dataaccess/repository/mqtt_repository.dart';
+import 'database/application_db.dart';
 
 abstract class IUnitOfWork {
   IMqttRepository get mqttRepository;
@@ -9,7 +9,7 @@ abstract class IUnitOfWork {
 class UnitOfWork implements IUnitOfWork {
   final ApplicationDb _appDatabase;
 
-  late final IMqttRepository Function(ApplicationDb db) _mqttRepositoryBuilder;
+  late final IMqttRepository Function(ApplicationDb) _mqttRepositoryBuilder;
 
   late final IMqttRepository _mqttRepository = _mqttRepositoryBuilder(_appDatabase);
 

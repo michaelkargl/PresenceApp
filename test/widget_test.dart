@@ -7,21 +7,28 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hello_mqtt/options/options.dart';
+import 'package:hello_mqtt/options/shared_preference_options.dart/title_options.dart';
+import 'package:hello_mqtt/options/shared_preference_options.dart/version_options.dart';
 import 'package:hello_mqtt/widgets/app.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  late final Future<SharedPreferences> _preferences;
+  late final IOption<TitleOption> _titleOption;
+  late final IOption<VersionOption> _versionOption;
 
   _givenSettingsAsync(Map<String, Object> values) {
     SharedPreferences.setMockInitialValues(values);
-    _preferences = SharedPreferences.getInstance();
+    final _preferences = SharedPreferences.getInstance();
+    _titleOption = TitleOptionProvider(_preferences);
+    _versionOption = VersionOptionProvider(_preferences);
   }
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
     _givenSettingsAsync({ 'appVersion': '1.0' });
     
-    await tester.pumpWidget(App(_preferences));
+    final appWidget = App(_titleOption, _versionOption);
+    await tester.pumpWidget(appWidget);
 
     // Verify that our counter starts at 0.
     expect(find.text('0'), findsOneWidget);

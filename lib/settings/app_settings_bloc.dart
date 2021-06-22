@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
+import 'package:hello_mqtt/dataaccess/database/application_db.dart';
 import 'package:hello_mqtt/disposable.i.dart';
-import 'package:hello_mqtt/dataaccess/application_db.dart';
 import 'package:hello_mqtt/dataaccess/unit_of_work.dart';
 import 'package:moor/moor.dart';
 import 'package:hello_mqtt/settings/app_settings_states.dart' as states;
@@ -27,21 +27,21 @@ class AppSettingsBloc extends Bloc<events.AppSettingsEvent, states.AppSettingsSt
       yield* _handleUpdateEvent(state as states.AppSettingsInitialized, event);
 
     } if(event is events.AppSettingsUpdateSuccessful) {
-      add(new events.AppSettingsLoading());
+      add(events.AppSettingsLoading());
     }
   }
 
   Stream<states.AppSettingsState> _handleLoadingEvent(events.AppSettingsLoading event) async* {
     try {
-      var settings = await _unitOfWork.mqttRepository.watch().first;
-      add(new events.AppSettingsLoadSuccessful(settings));
+      var settings = await _unitOfWork.mqttRepository.getSingle();
+      add(events.AppSettingsLoadSuccessful(settings!));
     } catch(err) {
-      yield new states.AppSettingsError(err.toString());
+      yield states.AppSettingsError(err.toString());
     }
   }
 
   Stream<states.AppSettingsState> _handleLoadSuccessful(events.AppSettingsLoadSuccessful event) async* {
-    yield new states.AppSettingsInitialized(event.settings);
+    yield states.AppSettingsInitialized(event.settings);
   }
 
   Stream<states.AppSettingsState> _handleUpdateEvent(
@@ -51,7 +51,7 @@ class AppSettingsBloc extends Bloc<events.AppSettingsEvent, states.AppSettingsSt
     Value<TValue> companionFor<TValue>(TValue? value) => value != null ? Value(value) : Value.absent();
     
     final settingsVm = event.appSettings;
-    var companion = new MqttSettingsEntityCompanion(
+    var companion = MqttSettingsEntityCompanion(
       commandTopic: companionFor(settingsVm.commandTopic),
       brokerHost: companionFor(settingsVm.brokerHost),
       brokerUsername: companionFor(settingsVm.brokerUsername),
@@ -59,7 +59,7 @@ class AppSettingsBloc extends Bloc<events.AppSettingsEvent, states.AppSettingsSt
     );
 
     await _unitOfWork.mqttRepository.update(state.settings.id, companion);
-    add(new events.AppSettingsUpdateSuccessful());
+    add(events.AppSettingsUpdateSuccessful());
   }
   
   @override

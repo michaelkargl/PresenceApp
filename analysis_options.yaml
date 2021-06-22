@@ -1,0 +1,16 @@
+include: package:lints/recommended.yaml
+
+analyzer:
+  exclude: [build/**]
+  language:
+    strict-raw-types: true
+  strong-mode:
+    implicit-casts: false
+  errors:
+    invalid_use_of_protected_member: error
+    invalid_assignment: error
+    missing_return: error
+
+linter:
+  rules:
+    - cancel_subscriptions
