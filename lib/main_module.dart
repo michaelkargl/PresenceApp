@@ -15,6 +15,7 @@ import 'package:hello_mqtt/widgets/screens/display/display_canvas.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_canvas_bloc.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_screen.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_screen_bloc.dart';
+import 'package:hello_mqtt/widgets/screens/mqtt_log_screen.dart';
 import 'package:hello_mqtt/widgets/tooling/tool_selector/tool_selector_bloc.dart';
 import 'package:moor_db_viewer/moor_db_viewer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -44,6 +45,7 @@ class MainModule extends IocModule {
   _registerScreens(GetIt container) {
     container.registerFactory<AppSettings>(() => AppSettings());
     container.registerFactory<MoorDbViewer>(() => MoorDbViewer(container.get<ApplicationDb>()));
+    container.registerFactory<MqttLogScreen>(() => MqttLogScreen());
     container.registerFactory<DisplayScreen>(() {
       final canvasBloc = GetIt.instance.get<IDisplayCanvasBloc>();
       final displayScreenBloc = DisplayScreenBloc(canvasBloc);
