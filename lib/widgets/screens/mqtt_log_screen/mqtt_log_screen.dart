@@ -18,7 +18,7 @@ class MqttLogScreen extends StatelessWidget {
           stream: _logScreenBloc.settings$,
           builder: (context, AsyncSnapshot<AppSettingsVm> settings) =>
             settings.data != null 
-              ? MqttLogViewer(settings.data!) 
+              ? MqttLogViewer.fromContainer(settings.data!) 
               : CircularProgressIndicator()
         )
       )
