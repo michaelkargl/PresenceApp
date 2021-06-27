@@ -1,9 +1,7 @@
 import 'dart:async';
-
 import 'package:hello_mqtt/dataaccess/database/application_db.dart';
 import 'package:hello_mqtt/dataaccess/unit_of_work.dart';
 import 'package:hello_mqtt/settings/app_settings_vm.dart';
-import 'package:hello_mqtt/widgets/screens/app_settings.dart';
 
 class MqttLogScreenBloc {
   final IUnitOfWork _unitOfWork;
