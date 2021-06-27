@@ -64,18 +64,18 @@ class MqttMessagingBloc implements IDisposable {
       _publishMessage(message, username, password);
     });
 
-    _mqttMessageService
-        .subscribe(topic, MqttQos.atLeastOnce)
-        .then((subscriptionUpdates) {
-      subscriptionUpdates?.listen((List<MqttReceivedMessage<MqttMessage>> messages) {
-        messages.forEach((message) {
-          final receivedMessage = message.payload as MqttPublishMessage;
-          final rawPayload = receivedMessage.payload.message!;
-          final stringPayload = MqttPublishPayload.bytesToStringAsString(rawPayload);
-          print(stringPayload);
-        });
-      });
-    });
+    // _mqttMessageService
+    //     .subscribe(topic, MqttQos.atLeastOnce)
+    //     .then((subscriptionUpdates) {
+    //   subscriptionUpdates?.listen((List<MqttReceivedMessage<MqttMessage>> messages) {
+    //     messages.forEach((message) {
+    //       final receivedMessage = message.payload as MqttPublishMessage;
+    //       final rawPayload = receivedMessage.payload.message!;
+    //       final stringPayload = MqttPublishPayload.bytesToStringAsString(rawPayload);
+    //       print(stringPayload);
+    //     });
+    //   });
+    // });
   }
 
   // TODO: Refactor username and password into inputs
