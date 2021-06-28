@@ -52,7 +52,8 @@ class MainModule extends IocModule {
         container.registerFactory<MqttLogScreen>(() => MqttLogScreen(container.get<MqttLogScreenBloc>()));
         container.registerFactory<DisplayScreen>(() {
           final canvasBloc = GetIt.instance.get<IDisplayCanvasBloc>();
-          final displayScreenBloc = DisplayScreenBloc(canvasBloc);
+          final unitOfWork = GetIt.instance.get<IUnitOfWork>();
+          final displayScreenBloc = DisplayScreenBloc(canvasBloc, unitOfWork);
           return DisplayScreen(canvasBloc, displayScreenBloc);
         });
       }
