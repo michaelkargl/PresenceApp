@@ -1,14 +1,16 @@
 import 'dart:async';
+import 'package:automap/automap.dart';
 import 'package:hello_mqtt/dataaccess/database/application_db.dart';
 import 'package:hello_mqtt/dataaccess/unit_of_work.dart';
 import 'package:hello_mqtt/settings/app_settings_vm.dart';
 
 class MqttLogScreenBloc {
   final IUnitOfWork _unitOfWork;
+  final AutoMapper _mapper;
 
   final _mqttSettings = StreamController<AppSettingsVm>.broadcast();
   
-  MqttLogScreenBloc(this._unitOfWork);
+  MqttLogScreenBloc(this._unitOfWork, this._mapper);
 
   Stream<AppSettingsVm> get settings$ => _mqttSettings.stream;
 
@@ -16,18 +18,9 @@ class MqttLogScreenBloc {
 
   Future<void> fetchSettingsAsync() async {
     final settings = await _unitOfWork.mqttRepository.watch().map(
-      _mapSettingsToViewModel
+      (settings) => _mapper.map<MqttSettings, AppSettingsVm>(settings)
     ).first;
 
     _settings.add(settings);
   }
-
-  // TODO #38: Move to mapping service
-  AppSettingsVm _mapSettingsToViewModel(MqttSettings settings) => AppSettingsVm(
-    brokerHost: settings.brokerHost,
-    brokerPort: settings.brokerPort,
-    brokerUsername: settings.brokerUsername,
-    brokerPassword: settings.brokerPassword,
-    commandTopic: settings.commandTopic
-  );
 }

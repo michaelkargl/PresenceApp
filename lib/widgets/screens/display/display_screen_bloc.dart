@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 import 'dart:async';
 import 'dart:math';
+import 'package:automap/automap.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:hello_mqtt/dataaccess/database/application_db.dart';
@@ -24,9 +25,10 @@ class DisplayScreenBloc implements IDisplayScreenBloc, IDisposable {
   final List<StreamSubscription<dynamic>> _subscriptions = [];
   final IUnitOfWork _unitOfWork;
   final IDisplayCanvasBloc _displayCanvasBloc;
+  final AutoMapper _mapper;
   
 
-  DisplayScreenBloc(this._displayCanvasBloc, this._unitOfWork) {
+  DisplayScreenBloc(this._displayCanvasBloc, this._unitOfWork, this._mapper) {
     final tapDownSubscription = _displayCanvasBloc.tapDownDetails$
     .distinct()
     .listen(_drawAtPosition);
@@ -104,21 +106,11 @@ class DisplayScreenBloc implements IDisplayScreenBloc, IDisposable {
 
   Future<void> fetchSettingsAsync() async {
     final settings = await _unitOfWork.mqttRepository.watch().map(
-      _mapSettingsToViewModel
+      (settings) => _mapper.map<MqttSettings, AppSettingsVm>(settings)
     ).first;
 
     _settings.add(settings);
   }
-
-  // TODO #38: Move to mapping service
-  AppSettingsVm _mapSettingsToViewModel(MqttSettings settings) => AppSettingsVm(
-    brokerHost: settings.brokerHost,
-    brokerPort: settings.brokerPort,
-    brokerUsername: settings.brokerUsername,
-    brokerPassword: settings.brokerPassword,
-    commandTopic: settings.commandTopic
-  );
-  
 
   @override
   void dispose() {
