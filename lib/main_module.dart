@@ -1,4 +1,5 @@
 
+import 'package:automap/automap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hello_mqtt/common/ioc_module.dart';
 import 'package:hello_mqtt/dataaccess/database/application_db.dart';
@@ -24,6 +25,8 @@ import 'package:moor_db_viewer/moor_db_viewer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hello_mqtt/options/options_extension.dart';
 
+import 'mappers/mqtt_settings_mappers.dart';
+
 class MainModule extends IocModule {
 
   @override
@@ -32,10 +35,16 @@ class MainModule extends IocModule {
 
       // mind the order => Elements below rely on the existance of elements above
       _registerConfiguration(rootContainer);
+      _registerMappings(rootContainer);
       _registerMqtt(rootContainer);
       _registerBlocs(rootContainer);
       _registerWidgets(rootContainer);
       _registerScreens(rootContainer);
+    }
+
+    _registerMappings(GetIt container) {
+      container.registerLazySingleton(() => AutoMapper.I);
+      container.registerFactory(() => RootMappingModule());
     }
     
       _registerConfiguration(GetIt container) {
@@ -53,7 +62,7 @@ class MainModule extends IocModule {
         container.registerFactory<DisplayScreen>(() {
           final canvasBloc = GetIt.instance.get<IDisplayCanvasBloc>();
           final unitOfWork = GetIt.instance.get<IUnitOfWork>();
-          final displayScreenBloc = DisplayScreenBloc(canvasBloc, unitOfWork);
+          final displayScreenBloc = DisplayScreenBloc(canvasBloc, unitOfWork, container.get<AutoMapper>());
           return DisplayScreen(canvasBloc, displayScreenBloc);
         });
       }
@@ -74,7 +83,10 @@ class MainModule extends IocModule {
         container.registerFactory<AppSettingsBloc>(() => AppSettingsBloc(container.get<IUnitOfWork>()));
         container.registerFactory<IDisplayCanvasBloc>(() => DisplayCanvasBloc());
         container.registerFactory<IToolSelectorBloc>(() => ToolSelectorBloc());
-        container.registerFactory<MqttLogScreenBloc>(() => MqttLogScreenBloc(container.get<IUnitOfWork>()));
+        container.registerFactory<MqttLogScreenBloc>(() => MqttLogScreenBloc(
+          container.get<IUnitOfWork>(),
+          container.get<AutoMapper>()
+        ));
         container.registerFactory<MqttLogViewerBloc>(() => MqttLogViewerBloc(container.get<MqttClient>()));
       }
     
