@@ -14,7 +14,7 @@ class MqttInput extends StatefulWidget {
   MqttInput(this._unitOfWork, this._appSettings);
 
   @override
-  State<StatefulWidget> createState() => new _MqttInputState(_unitOfWork, this._appSettings);
+  State<StatefulWidget> createState() => _MqttInputState(_unitOfWork, _appSettings);
 }
 
 class _MqttInputState extends State<MqttInput> {
@@ -23,7 +23,7 @@ class _MqttInputState extends State<MqttInput> {
   late final MqttMessagingBloc _messagingBloc;
 
   _MqttInputState(this._unitOfWork, this._appSettings) {
-    _messagingBloc = new MqttMessagingBloc(_appSettings, _unitOfWork);
+    _messagingBloc = MqttMessagingBloc(_appSettings, _unitOfWork);
   }
 
   @override

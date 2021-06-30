@@ -1,3 +1,5 @@
+
+// TODO: Rename to MqttSettingsVm
 class AppSettingsVm {
   final String? brokerHost;
   final int? brokerPort;
