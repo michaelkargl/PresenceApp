@@ -649,4 +649,4 @@ MigrationBackup/
 ## --------------------------------------------------
 
 # Exclude generated files (for instance: moor database files)
-**/*.g.dart
+# **/*.g.dart
