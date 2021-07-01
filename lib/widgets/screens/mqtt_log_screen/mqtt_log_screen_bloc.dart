@@ -8,17 +8,17 @@ class MqttLogScreenBloc {
   final IUnitOfWork _unitOfWork;
   final AutoMapper _mapper;
 
-  final _mqttSettings = StreamController<AppSettingsVm>.broadcast();
+  final _mqttSettings = StreamController<MqttSettingsVm>.broadcast();
   
   MqttLogScreenBloc(this._unitOfWork, this._mapper);
 
-  Stream<AppSettingsVm> get settings$ => _mqttSettings.stream;
+  Stream<MqttSettingsVm> get settings$ => _mqttSettings.stream;
 
-  Sink<AppSettingsVm> get _settings => _mqttSettings.sink;
+  Sink<MqttSettingsVm> get _settings => _mqttSettings.sink;
 
   Future<void> fetchSettingsAsync() async {
     final settings = await _unitOfWork.mqttRepository.watch().map(
-      (settings) => _mapper.map<MqttSettings, AppSettingsVm>(settings)
+      (settings) => _mapper.map<MqttSettings, MqttSettingsVm>(settings)
     ).first;
 
     _settings.add(settings);

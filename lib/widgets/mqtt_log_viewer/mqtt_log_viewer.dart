@@ -4,17 +4,16 @@ import 'dart:collection';
 import 'package:flutter/cupertino.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hello_mqtt/disposable.i.dart';
-import 'package:hello_mqtt/mqtt/mqtt_client_cross_picker.dart';
 import 'package:hello_mqtt/mqtt/mqtt_message_vm.dart';
 import 'package:hello_mqtt/settings/app_settings_vm.dart';
 import 'mqtt_log_viewer_bloc.dart';
 
 class MqttLogViewer extends StatefulWidget {
   final MqttLogViewerBloc _logViewerBloc;
-  final AppSettingsVm _settings;
+  final MqttSettingsVm _settings;
 
   MqttLogViewer(this._settings, this._logViewerBloc);
-  MqttLogViewer.fromContainer(AppSettingsVm settings) : this(
+  MqttLogViewer.fromContainer(MqttSettingsVm settings) : this(
     settings,
     GetIt.instance.get<MqttLogViewerBloc>()
   );

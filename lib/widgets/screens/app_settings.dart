@@ -76,11 +76,11 @@ class AppSettingsState extends State<AppSettings> implements IDisposable {
   Widget _buildUsernameInput() => _buildTextInput(Icons.person, 'Username', _usernameController, _handleUsernameInputChange);
   Widget _buildPasswordInput() => _buildTextInput(Icons.vpn_key_rounded, 'Password', _passwordController, _handlePasswordInputChange, isSecret: true);
 
-  void _handleAppSettingsUpdate(AppSettingsVm settingsVm) => _appSettingsBloc.add(bloc_events.AppSettingsUpdate(settingsVm));
-  void _handleUsernameInputChange(String username) =>_handleAppSettingsUpdate(AppSettingsVm(brokerUsername: username));
-  void _handlePasswordInputChange(String password) =>_handleAppSettingsUpdate(AppSettingsVm(brokerPassword: password));
-  void _handleTopicInputChange(String topic) =>_handleAppSettingsUpdate(AppSettingsVm(commandTopic: topic));
-  void _handleUrlInputChange(String url) => _handleAppSettingsUpdate(AppSettingsVm(brokerHost: url));
+  void _handleAppSettingsUpdate(MqttSettingsVm settingsVm) => _appSettingsBloc.add(bloc_events.AppSettingsUpdate(settingsVm));
+  void _handleUsernameInputChange(String username) =>_handleAppSettingsUpdate(MqttSettingsVm(brokerUsername: username));
+  void _handlePasswordInputChange(String password) =>_handleAppSettingsUpdate(MqttSettingsVm(brokerPassword: password));
+  void _handleTopicInputChange(String topic) =>_handleAppSettingsUpdate(MqttSettingsVm(commandTopic: topic));
+  void _handleUrlInputChange(String url) => _handleAppSettingsUpdate(MqttSettingsVm(brokerHost: url));
 
   Widget _buildTextInput(
     IconData icon, 

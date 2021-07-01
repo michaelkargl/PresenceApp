@@ -50,7 +50,7 @@ class _State extends State<DisplayScreen> {
     future: _displayScreenBloc.fetchSettingsAsync(),
     builder: (c, s) => StreamBuilder(
       stream: _displayScreenBloc.settings$,
-      builder: (context, AsyncSnapshot<AppSettingsVm> settings) =>
+      builder: (context, AsyncSnapshot<MqttSettingsVm> settings) =>
         settings.data != null 
           ? MqttLogViewer.fromContainer(settings.data!) 
           : CircularProgressIndicator()

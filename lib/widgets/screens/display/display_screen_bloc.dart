@@ -18,7 +18,7 @@ abstract class IDisplayScreenBloc {
   Sink<void> get drawBackgroundSink;
   
   Future<void> fetchSettingsAsync();
-  Stream<AppSettingsVm> get settings$;
+  Stream<MqttSettingsVm> get settings$;
 }
 
 class DisplayScreenBloc implements IDisplayScreenBloc, IDisposable {
@@ -49,14 +49,15 @@ class DisplayScreenBloc implements IDisplayScreenBloc, IDisposable {
   String get className => runtimeType.toString();
   
   final _drawBackgroundController = StreamController<void>(); // ignore: close_sinks
-  final _mqttSettingsController = StreamController<AppSettingsVm>.broadcast();
+  final _mqttSettingsController = StreamController<MqttSettingsVm>.broadcast();
 
   @override
   Sink<void> get drawBackgroundSink => _drawBackgroundController.sink;
-  Sink<AppSettingsVm> get _settings => _mqttSettingsController.sink;
+  Sink<MqttSettingsVm> get _settings => _mqttSettingsController.sink;
 
   Stream<void> get _drawBackground$ => _drawBackgroundController.stream;
-  Stream<AppSettingsVm> get settings$ => _mqttSettingsController.stream;
+  @override
+  Stream<MqttSettingsVm> get settings$ => _mqttSettingsController.stream;
 
 
   List<StreamController<dynamic>> get _disposableControllers => [
@@ -104,9 +105,10 @@ class DisplayScreenBloc implements IDisplayScreenBloc, IDisposable {
     CanvasText("🍄", details.localPosition, color: Colors.white, textScale: 3)
   ]);
 
+  @override
   Future<void> fetchSettingsAsync() async {
     final settings = await _unitOfWork.mqttRepository.watch().map(
-      (settings) => _mapper.map<MqttSettings, AppSettingsVm>(settings)
+      (settings) => _mapper.map<MqttSettings, MqttSettingsVm>(settings)
     ).first;
 
     _settings.add(settings);
