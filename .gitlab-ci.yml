@@ -34,6 +34,7 @@ test:
     - pub global activate junitreport
   script:
     - flutter test --machine --coverage | tojunit -o report.xml
+    # TODO #41: Disabled due to buggy behavior
     #- lcov --summary coverage/lcov.info
     #- genhtml coverage/lcov.info --output=coverage
   coverage: '/lines\.*: \d+\.\d+\%/'
