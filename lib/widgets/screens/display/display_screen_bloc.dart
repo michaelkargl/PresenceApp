@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:hello_mqtt/dataaccess/database/application_db.dart';
 import 'package:hello_mqtt/dataaccess/unit_of_work.dart';
 import 'package:hello_mqtt/disposable.i.dart';
+import 'package:hello_mqtt/mappers/auto_map.dart';
 import 'package:hello_mqtt/settings/app_settings_vm.dart';
 import 'package:hello_mqtt/widgets/display/canvas_element.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_canvas_bloc.dart';
@@ -25,7 +26,7 @@ class DisplayScreenBloc implements IDisplayScreenBloc, IDisposable {
   final List<StreamSubscription<dynamic>> _subscriptions = [];
   final IUnitOfWork _unitOfWork;
   final IDisplayCanvasBloc _displayCanvasBloc;
-  final AutoMapper _mapper;
+  final IAutomap<MqttSettings, MqttSettingsVm> _mapper;
   
 
   DisplayScreenBloc(this._displayCanvasBloc, this._unitOfWork, this._mapper) {
@@ -107,9 +108,10 @@ class DisplayScreenBloc implements IDisplayScreenBloc, IDisposable {
 
   @override
   Future<void> fetchSettingsAsync() async {
-    final settings = await _unitOfWork.mqttRepository.watch().map(
-      (settings) => _mapper.map<MqttSettings, MqttSettingsVm>(settings)
-    ).first;
+    final settings = await _unitOfWork.mqttRepository
+      .watch()
+      .map(_mapper.map)
+      .first;
 
     _settings.add(settings);
   }
