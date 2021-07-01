@@ -19,10 +19,10 @@ gitstats:
   stage: build
   image: masaedw/gitstats
   script:
-    - gitstats . gitstats.html
+    - gitstats . gitstats
   artifacts:
     paths:
-      - gitstats.html
+      - gitstats
   allow_failure: true
 
 test:
