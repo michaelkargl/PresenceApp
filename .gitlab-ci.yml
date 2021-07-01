@@ -34,7 +34,7 @@ test:
     - pub global activate junitreport
   script:
     - flutter test --machine --coverage | tojunit -o report.xml
-    - "[[ -s 'coverage/lcov.info' ]] && lcov --summary coverage/lcov.info && genhtml coverage/lcov.info --output=coverage"
+    - "[[ ! -s 'coverage/lcov.info' ]] && lcov --summary coverage/lcov.info && genhtml coverage/lcov.info --output=coverage"
   coverage: '/lines\.*: \d+\.\d+\%/'
   artifacts:
     name: coverage 
