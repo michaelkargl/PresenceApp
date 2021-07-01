@@ -1,0 +1,45 @@
+# To contribute improvements to CI/CD templates, please follow the Development guide at:
+# https://docs.gitlab.com/ee/development/cicd/templates.html
+# This specific template is located at:
+# https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Flutter.gitlab-ci.yml
+
+#TODO #41: Disbaled due to buggy behavior
+# code_quality:
+#   stage: test
+#   image: "cirrusci/flutter:stable"
+#   before_script:
+#     - pub global activate dart_code_metrics
+#     - export PATH="$PATH":"$HOME/.pub-cache/bin"
+#   script:
+#     - metrics lib --reporter=codeclimate --root-folder=./lib > gl-code-quality-report.json
+#   artifacts:
+#     reports:
+#       codequality: gl-code-quality-report.json
+
+gitstats:
+  stage: build
+  image: masaedw/gitstats
+  script:
+    - gitstats . gitstats
+  artifacts:
+    paths:
+      - gitstats
+  allow_failure: true
+
+test:
+  stage: test
+  image: "cirrusci/flutter:stable"
+  before_script:
+    - export PATH="$PATH":"$HOME/.pub-cache/bin"
+    - pub global activate junitreport
+  script:
+    - flutter test --machine --coverage | tojunit -o report.xml
+    #- lcov --summary coverage/lcov.info
+    #- genhtml coverage/lcov.info --output=coverage
+  coverage: '/lines\.*: \d+\.\d+\%/'
+  artifacts:
+    name: coverage 
+    paths:
+      - $CI_PROJECT_DIR/coverage
+    reports:
+      junit: report.xml
