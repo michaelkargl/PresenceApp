@@ -15,6 +15,16 @@ code_quality:
     reports:
       codequality: gl-code-quality-report.json
 
+gitstats:
+  stage: build
+  image: masaedw/gitstats
+  script:
+    - gitstats . gitstats.html
+  artifacts:
+    paths:
+      - gitstats.html
+  allow_failure: true
+
 test:
   stage: test
   image: "cirrusci/flutter:1.22.5"
