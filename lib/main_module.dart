@@ -5,6 +5,7 @@ import 'package:hello_mqtt/common/ioc_module.dart';
 import 'package:hello_mqtt/dataaccess/database/application_db.dart';
 import 'package:hello_mqtt/dataaccess/data_access_module.dart';
 import 'package:hello_mqtt/dataaccess/unit_of_work.dart';
+import 'package:hello_mqtt/mappers/root_mapping_module.dart';
 import 'package:hello_mqtt/mqtt/mqtt_client_cross_picker.dart';
 import 'package:hello_mqtt/options/options.dart';
 import 'package:hello_mqtt/options/shared_preference_options.dart/title_options.dart';
@@ -24,9 +25,6 @@ import 'package:hello_mqtt/widgets/tooling/tool_selector/tool_selector_bloc.dart
 import 'package:moor_db_viewer/moor_db_viewer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hello_mqtt/options/options_extension.dart';
-
-import 'mappers/mqtt_settings_mappers.dart';
-
 class MainModule extends IocModule {
 
   @override

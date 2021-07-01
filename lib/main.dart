@@ -5,7 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:hello_mqtt/dataaccess/database/application_db.dart';
 import 'package:hello_mqtt/dataaccess/seeding/seeder.interface.dart';
 import 'package:hello_mqtt/main_module.dart';
-import 'package:hello_mqtt/mappers/mqtt_settings_mappers.dart';
+import 'package:hello_mqtt/mappers/root_mapping_module.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'widgets/app.dart';
