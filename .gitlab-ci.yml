@@ -3,7 +3,6 @@
 # This specific template is located at:
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Flutter.gitlab-ci.yml
 
-
 #TODO #41: Disbaled due to buggy behavior
 # code_quality:
 #   stage: test
@@ -31,8 +30,8 @@ test:
   stage: test
   image: "cirrusci/flutter:stable"
   before_script:
-    - pub global activate junitreport
     - export PATH="$PATH":"$HOME/.pub-cache/bin"
+    - pub global activate junitreport
   script:
     - flutter test --machine --coverage | tojunit -o report.xml
     - lcov --summary coverage/lcov.info
