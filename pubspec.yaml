@@ -28,7 +28,7 @@ dependencies:
   flex_color_picker: ^2.0.0
   http: any
   moor: ^4.0.0
-  moor_db_viewer: ^3.0.0
+  moor_db_viewer: ^4.0.0
   moor_flutter: ^4.0.0
   moor_generator: # Generates query code based on your tables
   sqlite3_flutter_libs:
