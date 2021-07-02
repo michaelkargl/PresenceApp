@@ -18,7 +18,7 @@ class MqttLogViewerBloc implements IDisposable {
   MqttLogViewerBloc(this._client);
 
 
-  Future<void> subscribeAsync(AppSettingsVm settings) async {
+  Future<void> subscribeAsync(MqttSettingsVm settings) async {
     if (settings.commandTopic == null) return;
 
     print("Connecting to mqtt broker: ${settings.brokerHost}");

@@ -19,7 +19,7 @@ class AppSettingsLoadSuccessful extends AppSettingsEvent {
 }
 
 class AppSettingsUpdate extends AppSettingsEvent {
-  final AppSettingsVm appSettings;
+  final MqttSettingsVm appSettings;
   
   AppSettingsUpdate(this.appSettings);
 }

@@ -1,9 +1,11 @@
+import 'package:automap/automap.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hello_mqtt/dataaccess/database/application_db.dart';
 import 'package:hello_mqtt/dataaccess/seeding/seeder.interface.dart';
 import 'package:hello_mqtt/main_module.dart';
+import 'package:hello_mqtt/mappers/root_mapping_module.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'widgets/app.dart';
@@ -38,6 +40,12 @@ Future<void> _configuresharedPreferencesAsync(GetIt container) async {
   await _seedAppSettingsAsync(container);
 }
 
+void _setupMappers(GetIt container) {
+  container.get<RootMappingModule>().registerMappings(
+    container.get<AutoMapper>()
+  );
+}
+
 _seedDatabaseAsync(GetIt container) async { 
   final seeder = container.get<ISeeder<MqttSettingsEntityCompanion>>();
   await seeder.seedAsync();
@@ -49,6 +57,7 @@ Future<App> configureApplication() async {
   final container = GetIt.instance;
   await _seedDatabaseAsync(container);
   await _configuresharedPreferencesAsync(container);
+  _setupMappers(container);
 
   EquatableConfig.stringify = true;
 

@@ -1,14 +1,18 @@
 
+import 'package:automap/automap.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hello_mqtt/common/ioc_module.dart';
 import 'package:hello_mqtt/dataaccess/database/application_db.dart';
 import 'package:hello_mqtt/dataaccess/data_access_module.dart';
 import 'package:hello_mqtt/dataaccess/unit_of_work.dart';
+import 'package:hello_mqtt/mappers/auto_map.dart';
+import 'package:hello_mqtt/mappers/root_mapping_module.dart';
 import 'package:hello_mqtt/mqtt/mqtt_client_cross_picker.dart';
 import 'package:hello_mqtt/options/options.dart';
 import 'package:hello_mqtt/options/shared_preference_options.dart/title_options.dart';
 import 'package:hello_mqtt/options/shared_preference_options.dart/version_options.dart';
 import 'package:hello_mqtt/settings/app_settings_bloc.dart';
+import 'package:hello_mqtt/settings/app_settings_vm.dart';
 import 'package:hello_mqtt/widgets/app.dart';
 import 'package:hello_mqtt/widgets/mqtt_input.dart';
 import 'package:hello_mqtt/widgets/mqtt_log_viewer/mqtt_log_viewer_bloc.dart';
@@ -23,7 +27,6 @@ import 'package:hello_mqtt/widgets/tooling/tool_selector/tool_selector_bloc.dart
 import 'package:moor_db_viewer/moor_db_viewer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hello_mqtt/options/options_extension.dart';
-
 class MainModule extends IocModule {
 
   @override
@@ -32,10 +35,22 @@ class MainModule extends IocModule {
 
       // mind the order => Elements below rely on the existance of elements above
       _registerConfiguration(rootContainer);
+      _registerMappings(rootContainer);
       _registerMqtt(rootContainer);
       _registerBlocs(rootContainer);
       _registerWidgets(rootContainer);
       _registerScreens(rootContainer);
+    }
+
+    _registerMappings(GetIt container) {
+      container.registerLazySingleton<AutoMapper>(() => AutoMapper.I);
+      container.registerFactory<RootMappingModule>(() => RootMappingModule());
+
+      _regsiterMap<TSource, TDest>() => container.registerFactory<IAutomap<TSource, TDest>>(() => 
+        Automap<TSource, TDest>(container.get<AutoMapper>())
+      );
+
+      _regsiterMap<MqttSettings, MqttSettingsVm>();
     }
     
       _registerConfiguration(GetIt container) {
@@ -51,9 +66,11 @@ class MainModule extends IocModule {
         container.registerFactory<MoorDbViewer>(() => MoorDbViewer(container.get<ApplicationDb>()));
         container.registerFactory<MqttLogScreen>(() => MqttLogScreen(container.get<MqttLogScreenBloc>()));
         container.registerFactory<DisplayScreen>(() {
-          final canvasBloc = GetIt.instance.get<IDisplayCanvasBloc>();
-          final unitOfWork = GetIt.instance.get<IUnitOfWork>();
-          final displayScreenBloc = DisplayScreenBloc(canvasBloc, unitOfWork);
+          final canvasBloc = container.get<IDisplayCanvasBloc>();
+          final unitOfWork = container.get<IUnitOfWork>();
+          final mapper = container.get<IAutomap<MqttSettings, MqttSettingsVm>>();
+          final displayScreenBloc = DisplayScreenBloc(canvasBloc, unitOfWork, mapper);
+
           return DisplayScreen(canvasBloc, displayScreenBloc);
         });
       }
@@ -74,7 +91,10 @@ class MainModule extends IocModule {
         container.registerFactory<AppSettingsBloc>(() => AppSettingsBloc(container.get<IUnitOfWork>()));
         container.registerFactory<IDisplayCanvasBloc>(() => DisplayCanvasBloc());
         container.registerFactory<IToolSelectorBloc>(() => ToolSelectorBloc());
-        container.registerFactory<MqttLogScreenBloc>(() => MqttLogScreenBloc(container.get<IUnitOfWork>()));
+        container.registerFactory<MqttLogScreenBloc>(() => MqttLogScreenBloc(
+          container.get<IUnitOfWork>(),
+          container.get<IAutomap<MqttSettings, MqttSettingsVm>>()
+        ));
         container.registerFactory<MqttLogViewerBloc>(() => MqttLogViewerBloc(container.get<MqttClient>()));
       }
     

@@ -1,11 +1,13 @@
 import 'dart:developer' as developer;
 import 'dart:async';
 import 'dart:math';
+import 'package:automap/automap.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:hello_mqtt/dataaccess/database/application_db.dart';
 import 'package:hello_mqtt/dataaccess/unit_of_work.dart';
 import 'package:hello_mqtt/disposable.i.dart';
+import 'package:hello_mqtt/mappers/auto_map.dart';
 import 'package:hello_mqtt/settings/app_settings_vm.dart';
 import 'package:hello_mqtt/widgets/display/canvas_element.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_canvas_bloc.dart';
@@ -17,16 +19,17 @@ abstract class IDisplayScreenBloc {
   Sink<void> get drawBackgroundSink;
   
   Future<void> fetchSettingsAsync();
-  Stream<AppSettingsVm> get settings$;
+  Stream<MqttSettingsVm> get settings$;
 }
 
 class DisplayScreenBloc implements IDisplayScreenBloc, IDisposable {
   final List<StreamSubscription<dynamic>> _subscriptions = [];
   final IUnitOfWork _unitOfWork;
   final IDisplayCanvasBloc _displayCanvasBloc;
+  final IAutomap<MqttSettings, MqttSettingsVm> _mapper;
   
 
-  DisplayScreenBloc(this._displayCanvasBloc, this._unitOfWork) {
+  DisplayScreenBloc(this._displayCanvasBloc, this._unitOfWork, this._mapper) {
     final tapDownSubscription = _displayCanvasBloc.tapDownDetails$
     .distinct()
     .listen(_drawAtPosition);
@@ -47,14 +50,15 @@ class DisplayScreenBloc implements IDisplayScreenBloc, IDisposable {
   String get className => runtimeType.toString();
   
   final _drawBackgroundController = StreamController<void>(); // ignore: close_sinks
-  final _mqttSettingsController = StreamController<AppSettingsVm>.broadcast();
+  final _mqttSettingsController = StreamController<MqttSettingsVm>.broadcast();
 
   @override
   Sink<void> get drawBackgroundSink => _drawBackgroundController.sink;
-  Sink<AppSettingsVm> get _settings => _mqttSettingsController.sink;
+  Sink<MqttSettingsVm> get _settings => _mqttSettingsController.sink;
 
   Stream<void> get _drawBackground$ => _drawBackgroundController.stream;
-  Stream<AppSettingsVm> get settings$ => _mqttSettingsController.stream;
+  @override
+  Stream<MqttSettingsVm> get settings$ => _mqttSettingsController.stream;
 
 
   List<StreamController<dynamic>> get _disposableControllers => [
@@ -102,23 +106,15 @@ class DisplayScreenBloc implements IDisplayScreenBloc, IDisposable {
     CanvasText("🍄", details.localPosition, color: Colors.white, textScale: 3)
   ]);
 
+  @override
   Future<void> fetchSettingsAsync() async {
-    final settings = await _unitOfWork.mqttRepository.watch().map(
-      _mapSettingsToViewModel
-    ).first;
+    final settings = await _unitOfWork.mqttRepository
+      .watch()
+      .map(_mapper.map)
+      .first;
 
     _settings.add(settings);
   }
-
-  // TODO #38: Move to mapping service
-  AppSettingsVm _mapSettingsToViewModel(MqttSettings settings) => AppSettingsVm(
-    brokerHost: settings.brokerHost,
-    brokerPort: settings.brokerPort,
-    brokerUsername: settings.brokerUsername,
-    brokerPassword: settings.brokerPassword,
-    commandTopic: settings.commandTopic
-  );
-  
 
   @override
   void dispose() {
