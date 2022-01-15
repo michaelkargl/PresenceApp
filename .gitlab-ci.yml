@@ -23,6 +23,7 @@ pages:
       - flutter upgrade
       - flutter config --enable-web
       - flutter pub get
+      - flutter packages pub run build_runner build
     script:
       - flutter build web
       - cp -r build/web public
