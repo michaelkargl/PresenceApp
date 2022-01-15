@@ -15,7 +15,7 @@
 
 pages:
     stage: deploy
-    image: cirrusci/flutter:latest
+    image: fischerscode/flutter
     before_script:
       - flutter channel
       - flutter channel stable
