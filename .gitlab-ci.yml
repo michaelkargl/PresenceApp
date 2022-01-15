@@ -3,21 +3,23 @@
 # This specific template is located at:
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Flutter.gitlab-ci.yml
 
-gitstats:
-  stage: build
-  image: masaedw/gitstats
-  script:
-    - gitstats . gitstats
-  artifacts:
-    paths:
-      - gitstats
-  allow_failure: true
+# gitstats:
+#   stage: build
+#   image: masaedw/gitstats
+#   script:
+#     - gitstats . gitstats
+#   artifacts:
+#     paths:
+#       - gitstats
+#   allow_failure: true
 
 pages:
     stage: deploy
-    image: cirrusci/flutter:stable
+    image: cirrusci/flutter:latest
     before_script:
+      - flutter channel
       - flutter channel stable
+      - flutter channel
       - flutter upgrade
       - flutter config --enable-web
       - flutter pub get
@@ -29,21 +31,21 @@ pages:
         - public
     only:
         - stable
-test:
-  stage: test
-  image: "cirrusci/flutter:stable"
-  before_script:
-    - export PATH="$PATH":"$HOME/.pub-cache/bin"
-    - pub global activate junitreport
-  script:
-    - flutter test --machine --coverage | tojunit -o report.xml
-    # TODO #41: Disabled due to buggy behavior
-    #- lcov --summary coverage/lcov.info
-    #- genhtml coverage/lcov.info --output=coverage
-  coverage: '/lines\.*: \d+\.\d+\%/'
-  artifacts:
-    name: coverage 
-    paths:
-      - $CI_PROJECT_DIR/coverage
-    reports:
-      junit: report.xml
+# test:
+#   stage: test
+#   image: "cirrusci/flutter:stable"
+#   before_script:
+#     - export PATH="$PATH":"$HOME/.pub-cache/bin"
+#     - pub global activate junitreport
+#   script:
+#     - flutter test --machine --coverage | tojunit -o report.xml
+#     # TODO #41: Disabled due to buggy behavior
+#     #- lcov --summary coverage/lcov.info
+#     #- genhtml coverage/lcov.info --output=coverage
+#   coverage: '/lines\.*: \d+\.\d+\%/'
+#   artifacts:
+#     name: coverage 
+#     paths:
+#       - $CI_PROJECT_DIR/coverage
+#     reports:
+#       junit: report.xml
