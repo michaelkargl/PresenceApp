@@ -3,19 +3,6 @@
 # This specific template is located at:
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Flutter.gitlab-ci.yml
 
-#TODO #41: Disbaled due to buggy behavior
-# code_quality:
-#   stage: test
-#   image: "cirrusci/flutter:stable"
-#   before_script:
-#     - pub global activate dart_code_metrics
-#     - export PATH="$PATH":"$HOME/.pub-cache/bin"
-#   script:
-#     - metrics lib --reporter=codeclimate --root-folder=./lib > gl-code-quality-report.json
-#   artifacts:
-#     reports:
-#       codequality: gl-code-quality-report.json
-
 gitstats:
   stage: build
   image: masaedw/gitstats
@@ -26,6 +13,22 @@ gitstats:
       - gitstats
   allow_failure: true
 
+pages:
+    stage: deploy
+    image: cirrusci/flutter:latest
+    before_script:
+      - flutter channel beta
+      - flutter upgrade
+      - flutter config --enable-web
+      - flutter pub get
+    script:
+      - flutter build web
+      - cp -r build/web public
+    artifacts:
+      paths:
+        - public
+    only:
+        - stable
 test:
   stage: test
   image: "cirrusci/flutter:stable"
