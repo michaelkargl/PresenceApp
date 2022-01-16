@@ -16,10 +16,10 @@ class HttpColorPublisher implements IColorPublisher {
   
   @override
   Future<void> publish(Color color) {
-    var message = '{'+
+    var message = '{'
       '"r":${color.red},'
-      '"g":${color.green},'+
-      '"b":${color.blue}'+
+      '"g":${color.green},'
+      '"b":${color.blue}'
     '}';
 
     _httpClient.post(_uri, body: message);
