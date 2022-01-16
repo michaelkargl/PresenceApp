@@ -13,15 +13,15 @@ import 'package:hello_mqtt/dataaccess/unit_of_work.dart';
 class DataAccessModule extends IocModule {
 
   @override
-  Future<void> registerInContainer(GetIt rootContainer) async {
-    rootContainer.registerLazySingleton<ApplicationDb>(() => ApplicationDbBuilder().build());
+  Future<void> registerInContainer(GetIt container) async {
+    container.registerLazySingleton<ApplicationDb>(() => ApplicationDbBuilder().build());
 
-    rootContainer.registerFactory<IUnitOfWork>(() => UnitOfWork(
-      rootContainer.get<ApplicationDb>(),
+    container.registerFactory<IUnitOfWork>(() => UnitOfWork(
+      container.get<ApplicationDb>(),
       (ApplicationDb db) => MqttRepository(db)
     ));
 
-    _configureSeeders(rootContainer);
+    _configureSeeders(container);
   }
   
   void _configureSeeders(GetIt container) {

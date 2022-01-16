@@ -16,30 +16,28 @@ import 'package:hello_mqtt/settings/app_settings_vm.dart';
 import 'package:hello_mqtt/widgets/app.dart';
 import 'package:hello_mqtt/widgets/mqtt_input.dart';
 import 'package:hello_mqtt/widgets/mqtt_log_viewer/mqtt_log_viewer_bloc.dart';
-import 'package:hello_mqtt/widgets/screens/app_settings.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_canvas.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_canvas_bloc.dart';
-import 'package:hello_mqtt/widgets/screens/display/display_screen.dart';
-import 'package:hello_mqtt/widgets/screens/display/display_screen_bloc.dart';
-import 'package:hello_mqtt/widgets/screens/mqtt_log_screen/mqtt_log_screen.dart';
 import 'package:hello_mqtt/widgets/screens/mqtt_log_screen/mqtt_log_screen_bloc.dart';
+import 'package:hello_mqtt/widgets/screens/screens_module.dart';
 import 'package:hello_mqtt/widgets/tooling/tool_selector/tool_selector_bloc.dart';
-import 'package:moor_db_viewer/moor_db_viewer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hello_mqtt/options/options_extension.dart';
+
+
 class MainModule extends IocModule {
 
   @override
-  Future<void> registerInContainer(GetIt rootContainer) async {
+  Future<void> registerInContainer(GetIt container) async {
     await DataAccessModule().registerComponents();
+    await ScreensModule().registerComponents();
 
       // mind the order => Elements below rely on the existance of elements above
-      _registerConfiguration(rootContainer);
-      _registerMappings(rootContainer);
-      _registerMqtt(rootContainer);
-      _registerBlocs(rootContainer);
-      _registerWidgets(rootContainer);
-      _registerScreens(rootContainer);
+      _registerConfiguration(container);
+      _registerMappings(container);
+      _registerMqtt(container);
+      _registerBlocs(container);
+      _registerWidgets(container);
     }
 
     _registerMappings(GetIt container) {
@@ -59,20 +57,6 @@ class MainModule extends IocModule {
         container.registerSingletonAsync<SharedPreferences>(() => SharedPreferences.getInstance());
         container.registerOption<VersionOption>(VersionOptionProvider(container.getAsync<SharedPreferences>()));
         container.registerOption<TitleOption>(TitleOptionProvider(container.getAsync<SharedPreferences>()));
-      }
-    
-      _registerScreens(GetIt container) {
-        container.registerFactory<AppSettings>(() => AppSettings());
-        container.registerFactory<MoorDbViewer>(() => MoorDbViewer(container.get<ApplicationDb>()));
-        container.registerFactory<MqttLogScreen>(() => MqttLogScreen(container.get<MqttLogScreenBloc>()));
-        container.registerFactory<DisplayScreen>(() {
-          final canvasBloc = container.get<IDisplayCanvasBloc>();
-          final unitOfWork = container.get<IUnitOfWork>();
-          final mapper = container.get<IAutomap<MqttSettings, MqttSettingsVm>>();
-          final displayScreenBloc = DisplayScreenBloc(canvasBloc, unitOfWork, mapper);
-
-          return DisplayScreen(canvasBloc, displayScreenBloc);
-        });
       }
     
       _registerWidgets(GetIt container) {
