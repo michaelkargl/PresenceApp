@@ -16,6 +16,7 @@ import 'package:hello_mqtt/settings/app_settings_vm.dart';
 import 'package:hello_mqtt/widgets/app.dart';
 import 'package:hello_mqtt/widgets/mqtt_input.dart';
 import 'package:hello_mqtt/widgets/mqtt_log_viewer/mqtt_log_viewer_bloc.dart';
+import 'package:hello_mqtt/widgets/screens/color/color_screen_bloc.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_canvas.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_canvas_bloc.dart';
 import 'package:hello_mqtt/widgets/screens/mqtt_log_screen/mqtt_log_screen_bloc.dart';
@@ -75,6 +76,7 @@ class MainModule extends IocModule {
         container.registerFactory<AppSettingsBloc>(() => AppSettingsBloc(container.get<IUnitOfWork>()));
         container.registerFactory<IDisplayCanvasBloc>(() => DisplayCanvasBloc());
         container.registerFactory<IToolSelectorBloc>(() => ToolSelectorBloc());
+        container.registerFactory<ColorScreenBloc>(() => ColorScreenBloc());
         container.registerFactory<MqttLogScreenBloc>(() => MqttLogScreenBloc(
           container.get<IUnitOfWork>(),
           container.get<IAutomap<MqttSettings, MqttSettingsVm>>()

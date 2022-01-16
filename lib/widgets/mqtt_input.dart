@@ -38,7 +38,9 @@ class _MqttInputState extends State<MqttInput> {
   }
 
   Widget _buildColorPicker() {
-    return ColorPicker(_messagingBloc.colorSink.add);
+    return ColorPicker(
+      onColorSelected: _messagingBloc.colorSink.add
+    );
   }
 
   Widget _buildSendButton() {

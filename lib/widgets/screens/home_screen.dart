@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
-import 'package:hello_mqtt/widgets/screens/color_screen.dart';
+import 'package:hello_mqtt/widgets/screens/color/color_screen.dart';
 import 'package:hello_mqtt/widgets/screens/mqtt_log_screen/mqtt_log_screen.dart';
 import 'package:moor_db_viewer/moor_db_viewer.dart';
 import '../mqtt_input.dart';

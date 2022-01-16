@@ -5,7 +5,8 @@ import 'package:flex_color_picker/flex_color_picker.dart' as flex;
 class ColorPicker extends StatelessWidget {
   final void Function(Color color) _onColorSelected;
 
-  ColorPicker(this._onColorSelected);
+  ColorPicker({ required void Function(Color color) onColorSelected })
+    : _onColorSelected = onColorSelected;
 
   @override
   Widget build(BuildContext context) => Column(
