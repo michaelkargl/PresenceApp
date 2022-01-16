@@ -48,6 +48,7 @@ dev_dependencies:
   build_runner: # Common tool for code-generation, maintained by the Dart team
   build_web_compilers:
   lints: ^1.0.1
+  mockito: ^5.0.9
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
