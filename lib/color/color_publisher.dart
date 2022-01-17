@@ -17,10 +17,11 @@ class HttpColorPublisher implements IColorPublisher {
   @override
   Future<void> publish(Color color) => _httpClient.post(
     _uri, 
-    body: _buildRequestBody(color)
+    body: _buildRequestBody(color, 0)
   );
 
-  String _buildRequestBody(Color color) => '{'
+  String _buildRequestBody(Color color, int ledId) => '{'
+    '"id": $ledId,'
     '"r":${color.red},'
     '"g":${color.green},'
     '"b":${color.blue}'
