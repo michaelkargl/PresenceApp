@@ -45,7 +45,7 @@ class MqttLogViewerBloc implements IDisposable {
       .switchMap((messages) => Stream.fromIterable(messages))
       .map((message) {
         final receivedMessage = message.payload as MqttPublishMessage;
-        final rawPayload = receivedMessage.payload.message!;
+        final rawPayload = receivedMessage.payload.message;
         final stringPayload = MqttPublishPayload.bytesToStringAsString(rawPayload);
         return MqttMessageVm(message.topic, stringPayload);
       })
