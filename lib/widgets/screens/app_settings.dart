@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -22,6 +21,7 @@ class AppSettingsState extends State<AppSettings> implements IDisposable {
   final TextEditingController _topicController = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _cubeHttpAddressController = TextEditingController();
 
   AppSettingsState(this._appSettingsBloc);
   AppSettingsState.fromContainer(): this(GetIt.instance.get<AppSettingsBloc>());
@@ -45,6 +45,7 @@ class AppSettingsState extends State<AppSettings> implements IDisposable {
             _buildTopicInput(),
             _buildUsernameInput(),
             _buildPasswordInput(),
+            _buildCubeHttpAddressInput(),
 
             BlocConsumer<AppSettingsBloc, bloc_states.AppSettingsState>(
               buildWhen: (prev, curr) => prev != curr && curr is bloc_states.AppSettingsInitialized,
@@ -62,6 +63,7 @@ class AppSettingsState extends State<AppSettings> implements IDisposable {
                   _setControllerValue(_topicController, state.settings.commandTopic);
                   _setControllerValue(_passwordController, state.settings.brokerPassword);
                   _setControllerValue(_usernameController, state.settings.brokerUsername);
+                  _setControllerValue(_cubeHttpAddressController, state.settings.cubeHttpAddress);
                 }
               }
             )
@@ -75,12 +77,14 @@ class AppSettingsState extends State<AppSettings> implements IDisposable {
   Widget _buildTopicInput() => _buildTextInput(Icons.person, 'Topic', _topicController, _handleTopicInputChange);
   Widget _buildUsernameInput() => _buildTextInput(Icons.person, 'Username', _usernameController, _handleUsernameInputChange);
   Widget _buildPasswordInput() => _buildTextInput(Icons.vpn_key_rounded, 'Password', _passwordController, _handlePasswordInputChange, isSecret: true);
+  Widget _buildCubeHttpAddressInput() => _buildTextInput(Icons.http, 'Cube Http Address', _cubeHttpAddressController, _handleCubeHttpAddressInputChange);
 
   void _handleAppSettingsUpdate(MqttSettingsVm settingsVm) => _appSettingsBloc.add(bloc_events.AppSettingsUpdate(settingsVm));
   void _handleUsernameInputChange(String username) =>_handleAppSettingsUpdate(MqttSettingsVm(brokerUsername: username));
   void _handlePasswordInputChange(String password) =>_handleAppSettingsUpdate(MqttSettingsVm(brokerPassword: password));
   void _handleTopicInputChange(String topic) =>_handleAppSettingsUpdate(MqttSettingsVm(commandTopic: topic));
   void _handleUrlInputChange(String url) => _handleAppSettingsUpdate(MqttSettingsVm(brokerHost: url));
+  void _handleCubeHttpAddressInputChange(String address) => _handleAppSettingsUpdate(MqttSettingsVm(cubeHttpAddress: address));
 
   Widget _buildTextInput(
     IconData icon, 
@@ -118,6 +122,7 @@ class AppSettingsState extends State<AppSettings> implements IDisposable {
         _buildDebugRow("Topic",  (s) => s.commandTopic),
         _buildDebugRow("Username", (s) => s.brokerUsername),
         _buildDebugRow("Password", (s) => s.brokerPassword),
+        _buildDebugRow("cubeHttpSettings", (s) => s.cubeHttpAddress)
       ]
     );
   }
@@ -144,5 +149,6 @@ class AppSettingsState extends State<AppSettings> implements IDisposable {
     _topicController.dispose();
     _usernameController.dispose();
     _passwordController.dispose();
+    _cubeHttpAddressController.dispose();
   }
 }

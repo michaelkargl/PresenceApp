@@ -14,13 +14,15 @@ class MqttSettings extends DataClass implements Insertable<MqttSettings> {
   final String? commandTopic;
   final String? brokerUsername;
   final String? brokerPassword;
+  final String? cubeHttpAddress;
   MqttSettings(
       {required this.id,
       this.brokerHost,
       required this.brokerPort,
       this.commandTopic,
       this.brokerUsername,
-      this.brokerPassword});
+      this.brokerPassword,
+      this.cubeHttpAddress});
   factory MqttSettings.fromData(Map<String, dynamic> data, GeneratedDatabase db,
       {String? prefix}) {
     final effectivePrefix = prefix ?? '';
@@ -37,6 +39,8 @@ class MqttSettings extends DataClass implements Insertable<MqttSettings> {
           .mapFromDatabaseResponse(data['${effectivePrefix}broker_username']),
       brokerPassword: const StringType()
           .mapFromDatabaseResponse(data['${effectivePrefix}broker_password']),
+      cubeHttpAddress: const StringType()
+          .mapFromDatabaseResponse(data['${effectivePrefix}cube_http_address']),
     );
   }
   @override
@@ -55,6 +59,9 @@ class MqttSettings extends DataClass implements Insertable<MqttSettings> {
     }
     if (!nullToAbsent || brokerPassword != null) {
       map['broker_password'] = Variable<String?>(brokerPassword);
+    }
+    if (!nullToAbsent || cubeHttpAddress != null) {
+      map['cube_http_address'] = Variable<String?>(cubeHttpAddress);
     }
     return map;
   }
@@ -75,6 +82,9 @@ class MqttSettings extends DataClass implements Insertable<MqttSettings> {
       brokerPassword: brokerPassword == null && nullToAbsent
           ? const Value.absent()
           : Value(brokerPassword),
+      cubeHttpAddress: cubeHttpAddress == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cubeHttpAddress),
     );
   }
 
@@ -88,6 +98,7 @@ class MqttSettings extends DataClass implements Insertable<MqttSettings> {
       commandTopic: serializer.fromJson<String?>(json['commandTopic']),
       brokerUsername: serializer.fromJson<String?>(json['brokerUsername']),
       brokerPassword: serializer.fromJson<String?>(json['brokerPassword']),
+      cubeHttpAddress: serializer.fromJson<String?>(json['cubeHttpAddress']),
     );
   }
   @override
@@ -100,6 +111,7 @@ class MqttSettings extends DataClass implements Insertable<MqttSettings> {
       'commandTopic': serializer.toJson<String?>(commandTopic),
       'brokerUsername': serializer.toJson<String?>(brokerUsername),
       'brokerPassword': serializer.toJson<String?>(brokerPassword),
+      'cubeHttpAddress': serializer.toJson<String?>(cubeHttpAddress),
     };
   }
 
@@ -109,7 +121,8 @@ class MqttSettings extends DataClass implements Insertable<MqttSettings> {
           int? brokerPort,
           String? commandTopic,
           String? brokerUsername,
-          String? brokerPassword}) =>
+          String? brokerPassword,
+          String? cubeHttpAddress}) =>
       MqttSettings(
         id: id ?? this.id,
         brokerHost: brokerHost ?? this.brokerHost,
@@ -117,6 +130,7 @@ class MqttSettings extends DataClass implements Insertable<MqttSettings> {
         commandTopic: commandTopic ?? this.commandTopic,
         brokerUsername: brokerUsername ?? this.brokerUsername,
         brokerPassword: brokerPassword ?? this.brokerPassword,
+        cubeHttpAddress: cubeHttpAddress ?? this.cubeHttpAddress,
       );
   @override
   String toString() {
@@ -126,14 +140,15 @@ class MqttSettings extends DataClass implements Insertable<MqttSettings> {
           ..write('brokerPort: $brokerPort, ')
           ..write('commandTopic: $commandTopic, ')
           ..write('brokerUsername: $brokerUsername, ')
-          ..write('brokerPassword: $brokerPassword')
+          ..write('brokerPassword: $brokerPassword, ')
+          ..write('cubeHttpAddress: $cubeHttpAddress')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
-      id, brokerHost, brokerPort, commandTopic, brokerUsername, brokerPassword);
+  int get hashCode => Object.hash(id, brokerHost, brokerPort, commandTopic,
+      brokerUsername, brokerPassword, cubeHttpAddress);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -143,7 +158,8 @@ class MqttSettings extends DataClass implements Insertable<MqttSettings> {
           other.brokerPort == this.brokerPort &&
           other.commandTopic == this.commandTopic &&
           other.brokerUsername == this.brokerUsername &&
-          other.brokerPassword == this.brokerPassword);
+          other.brokerPassword == this.brokerPassword &&
+          other.cubeHttpAddress == this.cubeHttpAddress);
 }
 
 class MqttSettingsEntityCompanion extends UpdateCompanion<MqttSettings> {
@@ -153,6 +169,7 @@ class MqttSettingsEntityCompanion extends UpdateCompanion<MqttSettings> {
   final Value<String?> commandTopic;
   final Value<String?> brokerUsername;
   final Value<String?> brokerPassword;
+  final Value<String?> cubeHttpAddress;
   const MqttSettingsEntityCompanion({
     this.id = const Value.absent(),
     this.brokerHost = const Value.absent(),
@@ -160,6 +177,7 @@ class MqttSettingsEntityCompanion extends UpdateCompanion<MqttSettings> {
     this.commandTopic = const Value.absent(),
     this.brokerUsername = const Value.absent(),
     this.brokerPassword = const Value.absent(),
+    this.cubeHttpAddress = const Value.absent(),
   });
   MqttSettingsEntityCompanion.insert({
     this.id = const Value.absent(),
@@ -168,6 +186,7 @@ class MqttSettingsEntityCompanion extends UpdateCompanion<MqttSettings> {
     this.commandTopic = const Value.absent(),
     this.brokerUsername = const Value.absent(),
     this.brokerPassword = const Value.absent(),
+    this.cubeHttpAddress = const Value.absent(),
   }) : brokerPort = Value(brokerPort);
   static Insertable<MqttSettings> custom({
     Expression<int>? id,
@@ -176,6 +195,7 @@ class MqttSettingsEntityCompanion extends UpdateCompanion<MqttSettings> {
     Expression<String?>? commandTopic,
     Expression<String?>? brokerUsername,
     Expression<String?>? brokerPassword,
+    Expression<String?>? cubeHttpAddress,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -184,6 +204,7 @@ class MqttSettingsEntityCompanion extends UpdateCompanion<MqttSettings> {
       if (commandTopic != null) 'command_topic': commandTopic,
       if (brokerUsername != null) 'broker_username': brokerUsername,
       if (brokerPassword != null) 'broker_password': brokerPassword,
+      if (cubeHttpAddress != null) 'cube_http_address': cubeHttpAddress,
     });
   }
 
@@ -193,7 +214,8 @@ class MqttSettingsEntityCompanion extends UpdateCompanion<MqttSettings> {
       Value<int>? brokerPort,
       Value<String?>? commandTopic,
       Value<String?>? brokerUsername,
-      Value<String?>? brokerPassword}) {
+      Value<String?>? brokerPassword,
+      Value<String?>? cubeHttpAddress}) {
     return MqttSettingsEntityCompanion(
       id: id ?? this.id,
       brokerHost: brokerHost ?? this.brokerHost,
@@ -201,6 +223,7 @@ class MqttSettingsEntityCompanion extends UpdateCompanion<MqttSettings> {
       commandTopic: commandTopic ?? this.commandTopic,
       brokerUsername: brokerUsername ?? this.brokerUsername,
       brokerPassword: brokerPassword ?? this.brokerPassword,
+      cubeHttpAddress: cubeHttpAddress ?? this.cubeHttpAddress,
     );
   }
 
@@ -225,6 +248,9 @@ class MqttSettingsEntityCompanion extends UpdateCompanion<MqttSettings> {
     if (brokerPassword.present) {
       map['broker_password'] = Variable<String?>(brokerPassword.value);
     }
+    if (cubeHttpAddress.present) {
+      map['cube_http_address'] = Variable<String?>(cubeHttpAddress.value);
+    }
     return map;
   }
 
@@ -236,7 +262,8 @@ class MqttSettingsEntityCompanion extends UpdateCompanion<MqttSettings> {
           ..write('brokerPort: $brokerPort, ')
           ..write('commandTopic: $commandTopic, ')
           ..write('brokerUsername: $brokerUsername, ')
-          ..write('brokerPassword: $brokerPassword')
+          ..write('brokerPassword: $brokerPassword, ')
+          ..write('cubeHttpAddress: $cubeHttpAddress')
           ..write(')'))
         .toString();
   }
@@ -290,6 +317,15 @@ class $MqttSettingsEntityTable extends MqttSettingsEntity
       additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 16384),
       type: const StringType(),
       requiredDuringInsert: false);
+  final VerificationMeta _cubeHttpAddressMeta =
+      const VerificationMeta('cubeHttpAddress');
+  @override
+  late final GeneratedColumn<String?> cubeHttpAddress =
+      GeneratedColumn<String?>('cube_http_address', aliasedName, true,
+          additionalChecks:
+              GeneratedColumn.checkTextLength(maxTextLength: 65536),
+          type: const StringType(),
+          requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -297,7 +333,8 @@ class $MqttSettingsEntityTable extends MqttSettingsEntity
         brokerPort,
         commandTopic,
         brokerUsername,
-        brokerPassword
+        brokerPassword,
+        cubeHttpAddress
       ];
   @override
   String get aliasedName => _alias ?? 'mqtt_settings_entity';
@@ -342,6 +379,12 @@ class $MqttSettingsEntityTable extends MqttSettingsEntity
           _brokerPasswordMeta,
           brokerPassword.isAcceptableOrUnknown(
               data['broker_password']!, _brokerPasswordMeta));
+    }
+    if (data.containsKey('cube_http_address')) {
+      context.handle(
+          _cubeHttpAddressMeta,
+          cubeHttpAddress.isAcceptableOrUnknown(
+              data['cube_http_address']!, _cubeHttpAddressMeta));
     }
     return context;
   }

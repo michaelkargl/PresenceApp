@@ -34,6 +34,7 @@ class ColorPicker extends StatelessWidget {
         showMaterialName: true,
         showColorName: true,
         showColorCode: true,
+        enableOpacity: false,
         materialNameTextStyle: Theme.of(context).textTheme.caption,
         colorNameTextStyle: Theme.of(context).textTheme.caption,
         colorCodeTextStyle: Theme.of(context).textTheme.caption,
@@ -43,7 +44,7 @@ class ColorPicker extends StatelessWidget {
           flex.ColorPickerType.accent: true,
           flex.ColorPickerType.bw: false,
           flex.ColorPickerType.custom: true,
-          flex.ColorPickerType.wheel: true,
+          flex.ColorPickerType.wheel: true
         })
     ],
   );

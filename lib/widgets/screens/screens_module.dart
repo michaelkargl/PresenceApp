@@ -8,6 +8,7 @@ import 'package:hello_mqtt/mappers/auto_map.dart';
 import 'package:hello_mqtt/settings/app_settings_vm.dart';
 import 'package:hello_mqtt/widgets/screens/app_settings.dart';
 import 'package:hello_mqtt/widgets/screens/color/color_screen.dart';
+import 'package:hello_mqtt/widgets/screens/color/color_screen_bloc.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_canvas_bloc.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_screen.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_screen_bloc.dart';
@@ -21,7 +22,7 @@ class ScreensModule extends IocModule {
         container.registerFactory<AppSettings>(() => AppSettings());
         container.registerFactory<MoorDbViewer>(() => MoorDbViewer(container.get<ApplicationDb>()));
         container.registerFactory<MqttLogScreen>(() => MqttLogScreen(container.get<MqttLogScreenBloc>()));
-        container.registerFactory(() => ColorScreen.fromContainer());
+        container.registerFactory(() => ColorScreen(container.get<IColorScreenBloc>()));
         container.registerFactory<DisplayScreen>(() {
           final canvasBloc = container.get<IDisplayCanvasBloc>();
           final unitOfWork = container.get<IUnitOfWork>();

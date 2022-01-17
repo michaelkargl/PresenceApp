@@ -55,7 +55,8 @@ class AppSettingsBloc extends Bloc<events.AppSettingsEvent, states.AppSettingsSt
       commandTopic: companionFor(settingsVm.commandTopic),
       brokerHost: companionFor(settingsVm.brokerHost),
       brokerUsername: companionFor(settingsVm.brokerUsername),
-      brokerPassword: companionFor(settingsVm.brokerPassword),  
+      brokerPassword: companionFor(settingsVm.brokerPassword),
+      cubeHttpAddress: companionFor(settingsVm.cubeHttpAddress)
     );
 
     await _unitOfWork.mqttRepository.update(state.settings.id, companion);

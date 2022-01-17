@@ -1,7 +1,8 @@
 
+import 'dart:io';
+
 import 'package:automap/automap.dart';
 import 'package:get_it/get_it.dart';
-import 'package:hello_mqtt/color/color_publisher.dart';
 import 'package:hello_mqtt/common/ioc_module.dart';
 import 'package:hello_mqtt/dataaccess/database/application_db.dart';
 import 'package:hello_mqtt/dataaccess/data_access_module.dart';
@@ -12,19 +13,18 @@ import 'package:hello_mqtt/mqtt/mqtt_client_cross_picker.dart';
 import 'package:hello_mqtt/options/options.dart';
 import 'package:hello_mqtt/options/shared_preference_options.dart/title_options.dart';
 import 'package:hello_mqtt/options/shared_preference_options.dart/version_options.dart';
+import 'package:hello_mqtt/services/zube_led_control_service.dart';
 import 'package:hello_mqtt/settings/app_settings_bloc.dart';
 import 'package:hello_mqtt/settings/app_settings_vm.dart';
 import 'package:hello_mqtt/widgets/app.dart';
 import 'package:hello_mqtt/widgets/mqtt_input.dart';
 import 'package:hello_mqtt/widgets/mqtt_log_viewer/mqtt_log_viewer_bloc.dart';
-import 'package:hello_mqtt/widgets/screens/color/color_screen.dart';
 import 'package:hello_mqtt/widgets/screens/color/color_screen_bloc.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_canvas.dart';
 import 'package:hello_mqtt/widgets/screens/display/display_canvas_bloc.dart';
 import 'package:hello_mqtt/widgets/screens/mqtt_log_screen/mqtt_log_screen_bloc.dart';
 import 'package:hello_mqtt/widgets/screens/screens_module.dart';
 import 'package:hello_mqtt/widgets/tooling/tool_selector/tool_selector_bloc.dart';
-import 'package:http/http.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hello_mqtt/options/options_extension.dart';
 
@@ -43,12 +43,6 @@ class MainModule extends IocModule {
       _registerBlocs(container);
       _registerWidgets(container);
       _registerServices(container);
-    }
-
-    _registerServices(GetIt container) {
-      container.registerFactoryParam<HttpColorPublisher, Uri, void>((uri, _) => HttpColorPublisher(
-        Client(), uri
-      ));
     }
 
     _registerMappings(GetIt container) {
@@ -91,13 +85,15 @@ class MainModule extends IocModule {
           container.get<IAutomap<MqttSettings, MqttSettingsVm>>()
         ));
         container.registerFactory<MqttLogViewerBloc>(() => MqttLogViewerBloc(container.get<MqttClient>()));
-
-        container.registerFactoryParam<IColorScreenBloc, IColorPublisher, void>(
-          (publisher, _) => ColorScreenBloc(publisher)
-        );
-      }
+        container.registerFactory<IColorScreenBloc>(() => ColorScreenBloc(container.get<ZubeLedControlService>()));
+      } 
     
       _registerMqtt(GetIt container) {
         container.registerFactory<MqttClient>(() => MqttClientCrossPicker().pick());
-      }  
+      }
+
+      void _registerServices(GetIt container) {
+        container.registerFactory<ZubeLedControlService>(() => ZubeLedControlService(container.get<IUnitOfWork>())
+        );
+      }
 }
