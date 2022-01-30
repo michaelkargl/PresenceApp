@@ -7,5 +7,5 @@ abstract class IocModule {
     return registerInContainer(rootContainer);
   }
 
-  Future<void> registerInContainer(GetIt rootContainer);
+  Future<void> registerInContainer(GetIt container);
 }

@@ -24,19 +24,18 @@ class MqttSettings extends DataClass implements Insertable<MqttSettings> {
   factory MqttSettings.fromData(Map<String, dynamic> data, GeneratedDatabase db,
       {String? prefix}) {
     final effectivePrefix = prefix ?? '';
-    final intType = db.typeSystem.forDartType<int>();
-    final stringType = db.typeSystem.forDartType<String>();
     return MqttSettings(
-      id: intType.mapFromDatabaseResponse(data['${effectivePrefix}id'])!,
-      brokerHost: stringType
+      id: const IntType()
+          .mapFromDatabaseResponse(data['${effectivePrefix}id'])!,
+      brokerHost: const StringType()
           .mapFromDatabaseResponse(data['${effectivePrefix}broker_host']),
-      brokerPort: intType
+      brokerPort: const IntType()
           .mapFromDatabaseResponse(data['${effectivePrefix}broker_port'])!,
-      commandTopic: stringType
+      commandTopic: const StringType()
           .mapFromDatabaseResponse(data['${effectivePrefix}command_topic']),
-      brokerUsername: stringType
+      brokerUsername: const StringType()
           .mapFromDatabaseResponse(data['${effectivePrefix}broker_username']),
-      brokerPassword: stringType
+      brokerPassword: const StringType()
           .mapFromDatabaseResponse(data['${effectivePrefix}broker_password']),
     );
   }
@@ -133,16 +132,10 @@ class MqttSettings extends DataClass implements Insertable<MqttSettings> {
   }
 
   @override
-  int get hashCode => $mrjf($mrjc(
-      id.hashCode,
-      $mrjc(
-          brokerHost.hashCode,
-          $mrjc(
-              brokerPort.hashCode,
-              $mrjc(commandTopic.hashCode,
-                  $mrjc(brokerUsername.hashCode, brokerPassword.hashCode))))));
+  int get hashCode => Object.hash(
+      id, brokerHost, brokerPort, commandTopic, brokerUsername, brokerPassword);
   @override
-  bool operator ==(dynamic other) =>
+  bool operator ==(Object other) =>
       identical(this, other) ||
       (other is MqttSettings &&
           other.id == this.id &&
@@ -256,58 +249,47 @@ class $MqttSettingsEntityTable extends MqttSettingsEntity
   $MqttSettingsEntityTable(this._db, [this._alias]);
   final VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedIntColumn id = _constructId();
-  GeneratedIntColumn _constructId() {
-    return GeneratedIntColumn('id', $tableName, false,
-        hasAutoIncrement: true, declaredAsPrimaryKey: true);
-  }
-
+  late final GeneratedColumn<int?> id = GeneratedColumn<int?>(
+      'id', aliasedName, false,
+      type: const IntType(),
+      requiredDuringInsert: false,
+      defaultConstraints: 'PRIMARY KEY AUTOINCREMENT');
   final VerificationMeta _brokerHostMeta = const VerificationMeta('brokerHost');
   @override
-  late final GeneratedTextColumn brokerHost = _constructBrokerHost();
-  GeneratedTextColumn _constructBrokerHost() {
-    return GeneratedTextColumn('broker_host', $tableName, true,
-        maxTextLength: 65536);
-  }
-
+  late final GeneratedColumn<String?> brokerHost = GeneratedColumn<String?>(
+      'broker_host', aliasedName, true,
+      additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 65536),
+      type: const StringType(),
+      requiredDuringInsert: false);
   final VerificationMeta _brokerPortMeta = const VerificationMeta('brokerPort');
   @override
-  late final GeneratedIntColumn brokerPort = _constructBrokerPort();
-  GeneratedIntColumn _constructBrokerPort() {
-    return GeneratedIntColumn(
-      'broker_port',
-      $tableName,
-      false,
-    );
-  }
-
+  late final GeneratedColumn<int?> brokerPort = GeneratedColumn<int?>(
+      'broker_port', aliasedName, false,
+      type: const IntType(), requiredDuringInsert: true);
   final VerificationMeta _commandTopicMeta =
       const VerificationMeta('commandTopic');
   @override
-  late final GeneratedTextColumn commandTopic = _constructCommandTopic();
-  GeneratedTextColumn _constructCommandTopic() {
-    return GeneratedTextColumn('command_topic', $tableName, true,
-        maxTextLength: 16384);
-  }
-
+  late final GeneratedColumn<String?> commandTopic = GeneratedColumn<String?>(
+      'command_topic', aliasedName, true,
+      additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 16384),
+      type: const StringType(),
+      requiredDuringInsert: false);
   final VerificationMeta _brokerUsernameMeta =
       const VerificationMeta('brokerUsername');
   @override
-  late final GeneratedTextColumn brokerUsername = _constructBrokerUsername();
-  GeneratedTextColumn _constructBrokerUsername() {
-    return GeneratedTextColumn('broker_username', $tableName, true,
-        maxTextLength: 16384);
-  }
-
+  late final GeneratedColumn<String?> brokerUsername = GeneratedColumn<String?>(
+      'broker_username', aliasedName, true,
+      additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 16384),
+      type: const StringType(),
+      requiredDuringInsert: false);
   final VerificationMeta _brokerPasswordMeta =
       const VerificationMeta('brokerPassword');
   @override
-  late final GeneratedTextColumn brokerPassword = _constructBrokerPassword();
-  GeneratedTextColumn _constructBrokerPassword() {
-    return GeneratedTextColumn('broker_password', $tableName, true,
-        maxTextLength: 16384);
-  }
-
+  late final GeneratedColumn<String?> brokerPassword = GeneratedColumn<String?>(
+      'broker_password', aliasedName, true,
+      additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 16384),
+      type: const StringType(),
+      requiredDuringInsert: false);
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -318,11 +300,9 @@ class $MqttSettingsEntityTable extends MqttSettingsEntity
         brokerPassword
       ];
   @override
-  $MqttSettingsEntityTable get asDslTable => this;
+  String get aliasedName => _alias ?? 'mqtt_settings_entity';
   @override
-  String get $tableName => _alias ?? 'mqtt_settings_entity';
-  @override
-  final String actualTableName = 'mqtt_settings_entity';
+  String get actualTableName => 'mqtt_settings_entity';
   @override
   VerificationContext validateIntegrity(Insertable<MqttSettings> instance,
       {bool isInserting = false}) {
@@ -370,8 +350,8 @@ class $MqttSettingsEntityTable extends MqttSettingsEntity
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
   MqttSettings map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : null;
-    return MqttSettings.fromData(data, _db, prefix: effectivePrefix);
+    return MqttSettings.fromData(data, _db,
+        prefix: tablePrefix != null ? '$tablePrefix.' : null);
   }
 
   @override

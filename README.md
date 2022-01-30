@@ -29,6 +29,20 @@ For help getting started with Flutter, view our
 [online documentation](https://flutter.dev/docs), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
 
+## Project Setup
+
+For a linux environment, the setup steps are pretty simple
+```bash
+# Install flutter SDK
+sudo snap install flutter --classic
+# Check to see whats missing
+flutter doctor
+# Install chrome or chromium
+sudo apt-get install chromium-browser
+# Chromium isn't autodetected
+CHROME_EXECUTABLE="$(which chromium)" flutter doctor
+```
+
 ## Starting
 
 This project uses a mobile-first web-app approach and can therefore be run without android / ios emulator. The application will support mobile platforms as well.
@@ -42,6 +56,7 @@ This project uses a mobile-first web-app approach and can therefore be run witho
      `flutter devices`
    - Run the application under the device of your choice. On windows\
      `flutter run -d edge`
+     `flutter run -d web-server`
 
 ### Known analytics
 

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:hello_mqtt/settings/app_settings_vm.dart';
 import 'package:hello_mqtt/widgets/mqtt_log_viewer/mqtt_log_viewer.dart';
 import 'mqtt_log_screen_bloc.dart';
