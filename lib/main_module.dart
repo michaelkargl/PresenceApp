@@ -13,6 +13,7 @@ import 'package:hello_mqtt/mqtt/mqtt_client_cross_picker.dart';
 import 'package:hello_mqtt/options/options.dart';
 import 'package:hello_mqtt/options/shared_preference_options.dart/title_options.dart';
 import 'package:hello_mqtt/options/shared_preference_options.dart/version_options.dart';
+import 'package:hello_mqtt/services/zube_hud_control_service.dart';
 import 'package:hello_mqtt/services/zube_led_control_service.dart';
 import 'package:hello_mqtt/settings/app_settings_bloc.dart';
 import 'package:hello_mqtt/settings/app_settings_vm.dart';
@@ -85,7 +86,10 @@ class MainModule extends IocModule {
           container.get<IAutomap<MqttSettings, MqttSettingsVm>>()
         ));
         container.registerFactory<MqttLogViewerBloc>(() => MqttLogViewerBloc(container.get<MqttClient>()));
-        container.registerFactory<IColorScreenBloc>(() => ColorScreenBloc(container.get<ZubeLedControlService>()));
+        container.registerFactory<IColorScreenBloc>(() => ColorScreenBloc(
+          container.get<ZubeLedControlService>(),
+          container.get<ZubeHudControlService>()
+        ));
       } 
     
       _registerMqtt(GetIt container) {
@@ -93,7 +97,7 @@ class MainModule extends IocModule {
       }
 
       void _registerServices(GetIt container) {
-        container.registerFactory<ZubeLedControlService>(() => ZubeLedControlService(container.get<IUnitOfWork>())
-        );
+        container.registerFactory<ZubeLedControlService>(() => ZubeLedControlService(container.get<IUnitOfWork>()));
+        container.registerFactory<ZubeHudControlService>(() => ZubeHudControlService(container.get<IUnitOfWork>()));
       }
 }
