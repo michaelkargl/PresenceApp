@@ -1,6 +1,5 @@
-
-
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:hello_mqtt/widgets/color_picker.dart';
 import 'package:hello_mqtt/widgets/screens/color/color_screen_bloc.dart';
 
@@ -9,7 +8,7 @@ class ColorScreen extends StatelessWidget {
 
   ColorScreen(this._colorScreenBloc);
   ColorScreen.fromContainer() : this(
-    ColorScreenBloc.fromContainer()
+    GetIt.instance.get<ColorScreenBloc>()
   );
 
   @override

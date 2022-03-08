@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:hello_mqtt/options/options.dart';
 import 'package:hello_mqtt/options/shared_preference_options.dart/title_options.dart';
 import 'package:hello_mqtt/options/shared_preference_options.dart/version_options.dart';

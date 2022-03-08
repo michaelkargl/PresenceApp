@@ -1,5 +1,6 @@
 import 'package:moor/moor.dart';
 
+
 @DataClassName("MqttSettings")
 class MqttSettingsEntity extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -9,4 +10,6 @@ class MqttSettingsEntity extends Table {
   TextColumn get commandTopic => text().nullable().withLength(max: 16384)();
   TextColumn get brokerUsername => text().nullable().withLength(max: 16384)();
   TextColumn get brokerPassword => text().nullable().withLength(max: 16384)();
+
+  TextColumn get cubeHttpAddress => text().nullable().withLength(max: 65536)();
 }

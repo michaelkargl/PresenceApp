@@ -30,6 +30,7 @@ class MqttSettingsSeed implements IMqttSettingsSeed {
     brokerPort: Value(8080),
     brokerUsername: Value.absent(),
     brokerPassword: Value.absent(),
-    commandTopic: Value('zube-mobile')
+    commandTopic: Value('zube-mobile'),
+    cubeHttpAddress: Value('http://127.0.0.1')
   );
 }
