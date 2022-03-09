@@ -28,21 +28,23 @@ pages:
         - public
     only:
         - stable
-test:
-  stage: test
-  image: "cirrusci/flutter:stable"
-  before_script:
-    - export PATH="$PATH":"$HOME/.pub-cache/bin"
-    - pub global activate junitreport
-  script:
-    - flutter test --machine --coverage | tojunit -o report.xml
-    # TODO #41: Disabled due to buggy behavior
-    #- lcov --summary coverage/lcov.info
-    #- genhtml coverage/lcov.info --output=coverage
-  coverage: '/lines\.*: \d+\.\d+\%/'
-  artifacts:
-    name: coverage 
-    paths:
-      - $CI_PROJECT_DIR/coverage
-    reports:
-      junit: report.xml
+
+#  TODO: disabled due to: #50
+# test:
+#   stage: test
+#   image: "cirrusci/flutter:stable"
+#   before_script:
+#     - export PATH="$PATH":"$HOME/.pub-cache/bin"
+#     - pub global activate junitreport
+#   script:
+#     - flutter test --machine --coverage | tojunit -o report.xml
+#     # TODO #41: Disabled due to buggy behavior
+#     #- lcov --summary coverage/lcov.info
+#     #- genhtml coverage/lcov.info --output=coverage
+#   coverage: '/lines\.*: \d+\.\d+\%/'
+#   artifacts:
+#     name: coverage 
+#     paths:
+#       - $CI_PROJECT_DIR/coverage
+#     reports:
+#       junit: report.xml
