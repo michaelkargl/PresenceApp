@@ -3,23 +3,27 @@
 # This specific template is located at:
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Flutter.gitlab-ci.yml
 
-gitstats:
-  stage: build
-  image: masaedw/gitstats
-  script:
-    - gitstats . gitstats
-  artifacts:
-    paths:
-      - gitstats
-  allow_failure: true
+# gitstats:
+#   stage: build
+#   image: masaedw/gitstats
+#   script:
+#     - gitstats . gitstats
+#   artifacts:
+#     paths:
+#       - gitstats
+#   allow_failure: true
 
 pages:
     stage: deploy
-    image: cirrusci/flutter:latest
+    image: fischerscode/flutter
     before_script:
+      - flutter channel
+      - flutter channel stable
+      - flutter channel
       - flutter upgrade
       - flutter config --enable-web
       - flutter pub get
+      - flutter packages pub run build_runner build --delete-conflicting-outputs
     script:
       - flutter build web
       - cp -r build/web public
