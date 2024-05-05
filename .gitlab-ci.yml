@@ -15,26 +15,6 @@
 default:
   image: cirrusci/flutter:2.10.5
 
-pages:
-    stage: deploy
-    interruptible: false
-    before_script:
-      - flutter channel
-      - flutter channel stable
-      - flutter channel
-      - flutter upgrade
-      - flutter config --enable-web
-      - flutter pub get
-      - flutter packages pub run build_runner build --delete-conflicting-outputs
-    script:
-      - flutter build web
-      - cp -r build/web public
-    artifacts:
-      paths:
-        - public
-    only:
-        - stable
-
 test:
   stage: test
   interruptible: true
@@ -48,8 +28,29 @@ test:
     #- genhtml coverage/lcov.info --output=coverage
   coverage: '/lines\.*: \d+\.\d+\%/'
   artifacts:
-    name: coverage 
+    name: coverage
     paths:
       - $CI_PROJECT_DIR/coverage
     reports:
       junit: report.xml
+
+
+pages:
+  stage: deploy
+  interruptible: false
+  before_script:
+    - flutter channel
+    - flutter channel stable
+    - flutter channel
+    - flutter upgrade
+    - flutter config --enable-web
+    - flutter pub get
+    - flutter packages pub run build_runner build --delete-conflicting-outputs
+  script:
+    - flutter build web
+    - cp -r build/web public
+  artifacts:
+    paths:
+      - public
+  only:
+    - stable

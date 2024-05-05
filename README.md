@@ -71,6 +71,12 @@ This project uses a mobile-first web-app approach and can therefore be run witho
      `flutter run -d edge`
      `flutter run -d web-server`
 
+## Deployment
+
+To spare CI minutes, only `stable` versions are deployed.
+
+- Merge the latest changes to the `stable` branch
+
 ### Known analytics
 
 By default, after install, Dart enables google analytics which can be disabled with
