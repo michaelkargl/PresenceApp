@@ -39,13 +39,18 @@ pages:
   stage: deploy
   interruptible: false
   before_script:
-    - flutter channel
-    - flutter channel stable
-    - flutter channel
-    - flutter upgrade
-    - flutter config --enable-web
-    - flutter pub get
-    - flutter packages pub run build_runner build --delete-conflicting-outputs
+    - |
+      echo 'Current channel'
+      flutter channel
+      flutter channel stable
+      echo 'Current channel'
+      flutter channel
+      echo 'Enabling web support'
+      flutter config --enable-web
+      echo 'Updating flutter packages'
+      flutter pub get
+      echo 'Regenerating datbase classes from schema'
+      flutter packages pub run build_runner build --delete-conflicting-outputs
   script:
     - flutter build web
     - cp -r build/web public
