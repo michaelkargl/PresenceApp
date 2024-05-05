@@ -271,9 +271,10 @@ class MqttSettingsEntityCompanion extends UpdateCompanion<MqttSettings> {
 
 class $MqttSettingsEntityTable extends MqttSettingsEntity
     with TableInfo<$MqttSettingsEntityTable, MqttSettings> {
-  final GeneratedDatabase _db;
+  @override
+  final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $MqttSettingsEntityTable(this._db, [this._alias]);
+  $MqttSettingsEntityTable(this.attachedDatabase, [this._alias]);
   final VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int?> id = GeneratedColumn<int?>(
@@ -393,13 +394,13 @@ class $MqttSettingsEntityTable extends MqttSettingsEntity
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
   MqttSettings map(Map<String, dynamic> data, {String? tablePrefix}) {
-    return MqttSettings.fromData(data, _db,
+    return MqttSettings.fromData(data, attachedDatabase,
         prefix: tablePrefix != null ? '$tablePrefix.' : null);
   }
 
   @override
   $MqttSettingsEntityTable createAlias(String alias) {
-    return $MqttSettingsEntityTable(_db, alias);
+    return $MqttSettingsEntityTable(attachedDatabase, alias);
   }
 }
 

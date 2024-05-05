@@ -12,13 +12,9 @@ Basic features:
   - Displays sensor outputs as they are now
 - Please refer to the milestone list for more a more up-to-date view of features
 
-## Current State
-
 ![GIF showing the app pushing color information to MQTT broker](./images/mqtt-app-demo.gif)
 
 ## Getting Started
-
-This project is a starting point for a Flutter application.
 
 A few resources to get you started if this is your first Flutter project:
 
@@ -31,15 +27,31 @@ samples, guidance on mobile development, and a full API reference.
 
 ## Project Setup
 
-For a linux environment, the setup steps are pretty simple
+The simplest way to install flutter is to extract it manually. Download the latest supported stable flutter 
+version (see [pubspec.yaml])
+* <https://docs.flutter.dev/get-started/install/linux/web?tab=download#install-the-flutter-sdk>
+
 ```bash
-# Install flutter SDK
-sudo snap install flutter --classic
+# 1. Download and extract the tar.xz
+sudo su
+mkdir /opt/sdks/flutter && cd /opt/sdks/flutter
+tar --extract --file=/tmp/Downloads/flutter_linux_2.10.5-stable.tar.xz --verbose
+
+# Allows for version switching in the future
+cd /usr/bin 
+ln --symbolic /opt/sdks/flutter/flutter_linux_2.10.5-stable flutter
+
+# Extend $PATH variable with flutter sdk path
+export FLUTTER_SDK_ROOT='/usr/bin/flutter'
+export PATH="$PATH:$FLUTTER_SDK_ROOT"
+```
+
+```bash
 # Check to see whats missing
 flutter doctor
-# Install chrome or chromium
+# Install chromium for maximum debugging support
 sudo apt-get install chromium-browser
-# Chromium isn't autodetected
+# Chromium isn't auto-detected
 CHROME_EXECUTABLE="$(which chromium)" flutter doctor
 ```
 
@@ -54,7 +66,8 @@ This project uses a mobile-first web-app approach and can therefore be run witho
 1. Run the app
    - List all available flutter devices\
      `flutter devices`
-   - Run the application under the device of your choice. On windows\
+   - Run the application under the device of your choice
+     `flutter config --enable-web`
      `flutter run -d edge`
      `flutter run -d web-server`
 
