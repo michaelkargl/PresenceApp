@@ -12,10 +12,12 @@
 #     paths:
 #       - gitstats
 #   allow_failure: true
+default:
+  image: cirrusci/flutter:2.10.5
 
 pages:
     stage: deploy
-    image: fischerscode/flutter
+    interruptible: false
     before_script:
       - flutter channel
       - flutter channel stable
@@ -35,7 +37,7 @@ pages:
 
 test:
   stage: test
-  image: "cirrusci/flutter:stable"
+  interruptible: true
   before_script:
     - export PATH="$PATH":"$HOME/.pub-cache/bin"
     - pub global activate junitreport
